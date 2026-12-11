@@ -1,21 +1,36 @@
 # Parkerandaustin
 
-Decathlon Duel is a local, two-player party game for Parker and Austin.
+**Decathlon Duel** — a two-player, ten-game tournament for Parker and Austin, played in the browser.
 
-## What it is
+Open the site, pick your side, and when the other player is online, invite them. Players connect directly peer-to-peer; the page finds your rival automatically — no room codes, no accounts, no backend to run.
 
-- 10-round head-to-head gauntlet
-- Built-in room code matchmaking with PeerJS
-- Multiple mini-games: tapping, reaction, math, timing, and grid challenges
+## The gauntlet
 
-## How to play
+Ten rounds, one per game — most rounds won takes the series (sudden death if it's tied):
 
-1. Open `index.html` in a browser on both devices.
-2. Pick a player name.
-3. On one device, click **CREATE ROOM** and share the 4-digit room code.
-4. On the other device, enter the code and click **JOIN ROOM**.
-5. Play through the 10 missions and try to win the tournament.
+1. **Math Blitz** — shared addition problems, first to 5 correct
+2. **Perfect Timing** — stop the clock closest to 5.00 seconds
+3. **Word Scramble** — unscramble the word, first submission wins
+4. **Number Hunt** — deduce the secret number with higher/lower hints
+5. **Trivia Blitz** — tech trivia, first correct answer wins
+6. **Code Break** — Mastermind-style color code cracking
+7. **Minesweeper Mini** — race to clear a 5×5 board
+8. **Typing Duel** — best-of-three 15-second typing tests
+9. **Connect Four** — classic, first to four in a row
+10. **Logo Guess** — name the logo before it's fully revealed
 
-## Run locally
+## How it works
 
-Open `index.html` directly in a browser.
+- Purely static site — `index.html` plus a few plain-JS modules (`engine.js` game logic, `data.js` question/word banks, `logos.js` logo art).
+- Peer-to-peer data channel between the two browsers (WebRTC via PeerJS public signaling), with the inviting player's browser running the authoritative game engine.
+- Deploys as-is on GitHub Pages (served from the `main` branch root). No build step.
+
+## Run it locally
+
+Any static file server works:
+
+```sh
+npx serve .        # or: python3 -m http.server
+```
+
+Open the URL in two browser windows (one normal, one private) and invite each other.

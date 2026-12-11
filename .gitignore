@@ -4,3 +4,7 @@
 !.dev.vars.example
 .env*
 !.env.example
+
+# local working files (not deployed)
+src/
+node_modules/
