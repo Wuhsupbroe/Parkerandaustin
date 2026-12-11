@@ -8,3 +8,6 @@
 # local working files (not deployed)
 src/
 node_modules/
+
+# OS / editor junk
+.DS_Store
